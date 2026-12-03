@@ -11,12 +11,19 @@ A single-screen landing page with an animated WebGL gradient, a frosted-glass co
 
 | | |
 |---|---|
-| Rendering | Three.js r110 + custom GLSL, chroma-js |
+| Rendering | Three.js r110 + custom GLSL, chroma-js (self-hosted in `resources/static/vendor/`, byte-identical to the npm releases) |
 | Page | Hand-written HTML/CSS/JS — no framework, no build step |
 | Icons | Inline SVG |
 | Server | Express (local dev + analytics middleware) |
 | Analytics | PostHog |
 | Hosting | Vercel static |
+
+### Security headers
+
+`vercel.json` sends a Content-Security-Policy on every page: scripts only from this site, KT Accounts
+(`accounts.aidenkt.com`, the account button) and the PostHog proxy (`wsp.aidenkt.com`); no inline scripts.
+Keep new scripts in files, not inline `<script>` blocks, and add any new outside origin to the policy.
+Third-party libraries live in `resources/static/vendor/` rather than on a CDN.
 
 ---
 

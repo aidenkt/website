@@ -8,6 +8,17 @@
   ],
   "routes": [
     {
+      "src": "/(.*)",
+      "headers": {
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://accounts.aidenkt.com https://wsp.aidenkt.com; style-src 'self' 'unsafe-inline' https://accounts.aidenkt.com https://fonts.googleapis.com; font-src 'self' https://accounts.aidenkt.com https://fonts.gstatic.com; img-src 'self' data: blob: https://accounts.aidenkt.com https://wsp.aidenkt.com; connect-src 'self' https://accounts.aidenkt.com https://wsp.aidenkt.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "X-Frame-Options": "DENY"
+      },
+      "continue": true
+    },
+    {
       "src": "/(|privacy/?|brand/?|.*\\.(html|css|js))",
       "headers": {
         "cache-control": "no-store"

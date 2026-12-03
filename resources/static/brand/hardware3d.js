@@ -6,7 +6,7 @@
 // set tilts toward it, the key under it goes down and a knob under it turns;
 // when the pointer leaves everything eases back to the exact rest pose and
 // rendering stops again. With prefers-reduced-motion it stays a still image.
-const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
+const THREE_URL = '/vendor/three-0.160.0.module.min.js'; // self-hosted copy, byte-identical to three@0.160.0 on npm
 let THREE = null; // three.js core, loaded only when there is a canvas to draw on
 
 const LOGO_PATH = 'M0 0h152v473H0zM321 0h387v473H556V121H403l-63 74 172 278H333L232 296V107zM788 0h75v121h-75z';
