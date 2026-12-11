@@ -262,14 +262,21 @@ h2 { font: 700 clamp(40px, 7.4vw, 124px)/.9 var(--display); letter-spacing: -0.0
 .pass { position: relative; width: 64%; aspect-ratio: 1.586; border-radius: 7% / 11%; overflow: hidden; padding: 6.5% 7%;
   display: flex; flex-direction: column; justify-content: space-between;
   background: var(--accent); color: var(--on-accent);
-  transform: rotateY(calc(var(--mx) * 16deg)) rotateX(calc(var(--my) * -14deg));
-  box-shadow: 0 1px 2px rgba(13, 13, 13, .06), 0 calc(10px + var(--on) * 6px) calc(24px + var(--on) * 10px) rgba(13, 13, 13, .14);
-  transition: transform .2s ease-out, box-shadow .2s ease-out, background-color .45s var(--ease); }
+  transform: translateZ(calc(var(--lift, 0) * 14px)) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg));
+  box-shadow: 0 1px 2px rgba(13, 13, 13, .06), calc(var(--sx, 0) * 1px) calc(10px + var(--lift, 0) * 8px + var(--sy, 0) * 1px) calc(24px + var(--lift, 0) * 12px) rgba(13, 13, 13, .14);
+  transition: background-color .45s var(--ease); }
 .pass-top { display: flex; justify-content: space-between; align-items: flex-start; font: 600 clamp(9px, .8vw, 12px)/1 var(--mono); letter-spacing: .08em; }
 .pass-top .kt { width: 24%; }
 .pass-name { font: 700 clamp(13px, 1.5vw, 22px)/1 var(--display); letter-spacing: -0.01em; }
 .pass-name small { display: block; font: 500 clamp(8px, .7vw, 11px)/1 var(--mono); letter-spacing: 0; opacity: .8; margin-top: .5em; }
 .pass-code { height: 14%; opacity: .85; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 9px, currentColor 9px 12px, transparent 12px 14px); }
+
+/* the light on a card: a soft bright spot that follows the pointer (brand.js moves it with --gx/--gy), a faint shade on the far side */
+.glint { position: absolute; inset: -60%; pointer-events: none; z-index: 0;
+  background: radial-gradient(closest-side, rgb(255 255 255 / .42), rgb(255 255 255 / 0) 36%, rgb(13 13 13 / 0) 56%, rgb(13 13 13 / .07) 100%);
+  transform: translate3d(calc((var(--gx, .3) - .5) * 45.45%), calc((var(--gy, .2) - .5) * 45.45%), 0); }
+.card .glint { background: radial-gradient(closest-side, rgb(255 255 255 / .7), rgb(255 255 255 / .25) 18%, rgb(255 255 255 / 0) 40%, rgb(13 13 13 / 0) 56%, rgb(13 13 13 / .08) 100%); }
+.pass > :not(.glint), .card > :not(.glint) { position: relative; }
 
 .partm { background: linear-gradient(30deg, #0D0E11, #090A0C); }
 .partm::after { background: radial-gradient(95% 95% at 47% 54%, transparent 38%, rgba(0, 0, 0, .35)); }
@@ -340,7 +347,8 @@ h2 { font: 700 clamp(40px, 7.4vw, 124px)/.9 var(--display); letter-spacing: -0.0
 .icon .kt { width: 60%; }
 .avatar { width: min(66%, 170px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; transition: background-color .45s var(--ease), color .45s var(--ease); }
 .avatar .kt { width: 54%; }
-.card { width: min(100%, 420px); aspect-ratio: 1.75; background: #FDFFFF; color: #0D0D0D; border-radius: 14px; padding: 7%; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 18px 40px rgba(0, 0, 0, .4); }
+.use-card { perspective: 1000px; }
+.card { position: relative; overflow: hidden; transform: translateZ(calc(var(--lift, 0) * 14px)) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)); width: min(100%, 420px); aspect-ratio: 1.75; background: #FDFFFF; color: #0D0D0D; border-radius: 14px; padding: 7%; display: flex; flex-direction: column; justify-content: space-between; box-shadow: calc(var(--sx, 0) * 1.4px) calc(18px + var(--lift, 0) * 8px + var(--sy, 0) * 1.4px) calc(40px + var(--lift, 0) * 12px) rgba(0, 0, 0, .4); }
 .card .kt { width: 24%; color: var(--accent); transition: color .45s var(--ease); }
 .card b { display: block; font: 700 clamp(16px, 1.7vw, 24px)/1 var(--display); letter-spacing: -0.01em; }
 .card span { font: 400 clamp(10px, .9vw, 13px) var(--mono); color: #4D4947; }

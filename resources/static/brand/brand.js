@@ -405,6 +405,59 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   }
 }
 
+// Cards lean toward the pointer and catch the light, like the question cards in the Garden: the side under the pointer
+// goes back, the card lifts a little, its shadow slides the other way, and a soft light sits where the pointer is.
+// Each value rides a damped spring, so it eases in, goes a touch past and settles instead of snapping.
+// The loop runs only while something is still moving.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const REST = { gx: .3, gy: .2 };
+  const spring = (x) => ({ x, v: 0 });
+  const step = (s, to, dt, k, c) => { s.v += (-k * (s.x - to) - c * s.v) * dt; s.x += s.v * dt; };
+  const cards = [...document.querySelectorAll('.pass, .use-card .card')].map((el) => ({
+    el, tile: el.closest('.mat-surface, figure'), most: el.matches('.pass') ? 13 : 8, at: null,
+    rx: spring(0), ry: spring(0), lift: spring(0), gx: spring(REST.gx), gy: spring(REST.gy),
+  }));
+  let raf = 0, last = 0;
+  const frame = (now) => {
+    const dt = Math.min(1 / 30, last ? (now - last) / 1000 : 1 / 60); last = now;
+    let moving = false;
+    for (const c of cards) {
+      const a = c.at;
+      step(c.ry, a ? a.nx * c.most : 0, dt, 120, 17);
+      step(c.rx, a ? -a.ny * c.most : 0, dt, 120, 17);
+      step(c.lift, a ? 1 : 0, dt, 120, 20);
+      step(c.gx, a ? a.gx : REST.gx, dt, 70, 14);
+      step(c.gy, a ? a.gy : REST.gy, dt, 70, 14);
+      const all = [c.rx, c.ry, c.lift, c.gx, c.gy];
+      const done = !a && all.every((s) => Math.abs(s.v) < 1e-3) && Math.abs(c.rx.x) < .01 && Math.abs(c.ry.x) < .01 && c.lift.x < .001;
+      if (done) { for (const k of ['--rx', '--ry', '--lift', '--gx', '--gy', '--sx', '--sy']) c.el.style.removeProperty(k); continue; }
+      moving = true;
+      const st = c.el.style;
+      st.setProperty('--rx', c.rx.x.toFixed(2) + 'deg'); st.setProperty('--ry', c.ry.x.toFixed(2) + 'deg');
+      st.setProperty('--lift', c.lift.x.toFixed(3));
+      st.setProperty('--gx', c.gx.x.toFixed(3)); st.setProperty('--gy', c.gy.x.toFixed(3));
+      st.setProperty('--sx', (-c.ry.x * .9).toFixed(1)); st.setProperty('--sy', (c.rx.x * .9).toFixed(1));
+    }
+    raf = moving ? requestAnimationFrame(frame) : 0;
+    if (!moving) last = 0;
+  };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  for (const c of cards) {
+    c.tile.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const r = c.el.getBoundingClientRect();
+      const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+      c.at = { nx: clamp(u * 2 - 1, -1, 1), ny: clamp(v * 2 - 1, -1, 1), gx: clamp(u, -.1, 1.1), gy: clamp(v, -.1, 1.1) };
+      wake();
+    }, { passive: true });
+    const out = () => { c.at = null; wake(); };
+    c.tile.addEventListener('pointerleave', out);
+    c.tile.addEventListener('pointercancel', out);
+  }
+  addEventListener('blur', () => { for (const c of cards) c.at = null; wake(); });
+}
+
 // Parchment: the lit plaster from the Garden sign-in, drawn by its fragment shader. Stains seep in from beyond the
 // edges, spread with a ragged front, leave a tide line, dry and fade; a lamp in front of the page throws one soft pool
 // of light, which here leans toward the pointer. Runs only while the tile is on screen, at about 30 frames a second.
