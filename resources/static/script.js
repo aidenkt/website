@@ -728,17 +728,24 @@ function enableContact() {
   async function flip(direction = bio.hidden ? 1 : -1) {
     if (flipping) return;
     flipping = true;
-    const duration = motionPreference.matches ? 0 : 185;
-    const turn = (from, to, easing) => card.animate(
-      [{ rotate: "y " + from + "deg" }, { rotate: "y " + to + "deg" }],
-      { duration, easing }
-    ).finished;
-    await turn(0, direction * 90, "ease-in");
+    const motion = !motionPreference.matches;
+    const flat = { rotate: "y 0deg", scale: 1 };
+    const edge = side => ({ rotate: "y " + side * 90 + "deg", scale: 0.97 });
+    // Start with momentum and match angular speed through the face swap.
+    if (motion) {
+      await card.animate([flat, edge(direction)], {
+        duration: 105, easing: "cubic-bezier(.28,.21,.65,.56)"
+      }).finished;
+    }
     name.inert = icons.inert = bio.hidden;
     card.classList.toggle("show-bio", bio.hidden);
     bio.hidden = !bio.hidden;
     (bio.hidden ? signature : bio).focus({ preventScroll: true });
-    await turn(-direction * 90, 0, "ease-out");
+    if (motion) {
+      await card.animate([edge(-direction), flat], {
+        duration: 175, easing: "cubic-bezier(.2,.42,.42,1.08)"
+      }).finished;
+    }
     flipping = false;
   }
   enableCardTilt(card, flip);
