@@ -523,7 +523,10 @@ if (location.search === "?start") {
   setBrowserColors({ theme: "#252452", root: "#14452F" });
 } else {
   syncClock();
-  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("palette-ready")));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.body.classList.add("palette-ready");
+    document.documentElement.classList.remove("preparing");
+  }));
   document.addEventListener("visibilitychange", syncClock);
   window.addEventListener("pageshow", syncClock);
 }
