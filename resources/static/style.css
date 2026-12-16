@@ -169,11 +169,14 @@ html.edge-extend .overlay-container {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  /* A fixed, wide strip of overhead light reflected across the tilted pane. */
-  background:linear-gradient(118deg, transparent 16%, #ffffff08 34%, #ffffff17 47%, #ffffff0b 54%, transparent 73%);
-  background-size:200% 200%;
-  background-position:calc(76% + var(--yaw) * 5%) calc(65% - var(--pitch) * 6%);
-  opacity:clamp(.24, calc(.55 + var(--pitch) * .04 - var(--yaw) * .04), 1);
+  /* Fixed upper-left light and front-facing viewer. The tilted normal's
+     alignment with their halfway vector controls specular intensity. */
+  --rx:calc(var(--pitch) * 1deg);
+  --ry:calc(var(--yaw) * 1deg);
+  --alignment:calc(-0.14 * sin(var(--ry)) + cos(var(--ry)) * (0.17 * sin(var(--rx)) + 0.97545 * cos(var(--rx))));
+  background:linear-gradient(135deg, #ffffff24, #ffffff0c 48%, transparent 85%);
+  opacity:.48;
+  opacity:pow(clamp(0, var(--alignment), 1), 28);
   pointer-events: none;
   z-index: 0;
 }
@@ -184,7 +187,7 @@ html.edge-extend .overlay-container {
   inset: 0;
   border-radius: inherit;
   box-shadow:
-    inset calc(0.6px - var(--yaw) * .16px) calc(0.8px + var(--pitch) * .16px) 1.8px #ffffff68,
+    inset 0.6px 0.8px 1.8px #ffffff68,
     inset -1px -1px 2px #ffffff24;
   pointer-events: none;
   z-index: 0;
