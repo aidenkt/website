@@ -102,9 +102,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 /* Opacity on the overlay would isolate the glass from the wave backdrop. */
 html.preparing .overlay-container { visibility: hidden; }
-@media (prefers-reduced-motion: no-preference) {
-  html.preparing #name-handwritten button { animation: none; }
-}
 
 :root {
   --root-background-color: #B5121B;
@@ -159,10 +156,14 @@ html.webgl-ready canvas {
   opacity: 1;
 }
 
-h1 {
-  background: #FDFFFF;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: #FDFFFF;
+#name-handwritten button { display: block; }
+.signature {
+  display: block;
+  width: 2.488em;
+  height: 1.26em;
+  height: 1lh;
+  overflow: visible;
+  pointer-events: none;
 }
 
 a {
@@ -459,10 +460,13 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media (prefers-reduced-motion: no-preference) {
   .palette-ready :is(.blue-overlay, .night-overlay) { transition: opacity 3s; }
   .palette-ready canvas { transition: filter 3s; }
-  #name-handwritten button { animation: sign 1.05s ease-in-out both; }
-  @keyframes sign {
-    from { clip-path: polygon(-20% 0,-12% 0,-20% 100%,-20% 100%); }
-    to { clip-path: polygon(-20% 0,135% 0,110% 100%,-20% 100%); }
+  html:not(.preparing) .signature path {
+    stroke-dasharray: 1 1;
+    animation: write-stroke var(--time) linear var(--start) both;
+  }
+  @keyframes write-stroke {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
