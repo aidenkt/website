@@ -1,6 +1,6 @@
 # Aiden Tabrizi
 
-[Email](mailto:hi@aidenkt.com) | [LinkedIn](https://www.linkedin.com/in/aidenkt/) | [GitHub](https://github.com/aidenkt) | [Website](https://aidenkt.com) | [PDF version](/resume.pdf)
+[Email](https://aidenkt.com/#email) | [LinkedIn](https://www.linkedin.com/in/aidenkt/) | [GitHub](https://github.com/aidenkt) | [Website](https://aidenkt.com) | [PDF version](/resume.pdf)
 
 ## Education
 

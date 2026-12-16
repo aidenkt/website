@@ -79,17 +79,26 @@ nav {
   text-transform: uppercase;
 }
 
-a {
+[data-mail] {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+a, [data-mail] {
   color: var(--blue);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
-a:hover {
+a:hover, [data-mail]:hover {
   color: var(--green);
 }
 
-a:focus-visible {
+a:focus-visible, [data-mail]:focus-visible {
   outline: 3px solid rgba(33, 138, 180, 0.25);
   outline-offset: 4px;
   border-radius: 2px;

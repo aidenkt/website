@@ -203,7 +203,7 @@ html.edge-extend .overlay-container {
   gap: 12px;
 }
 
-.icon-container a {
+.icon-container :is(a, button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -314,7 +314,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
   color: white;
   background: none;
   font: inherit;
-  cursor: pointer;
+  cursor: inherit;
 }
 .content-container button:focus-visible { outline: 2px solid white; border-radius: 10px; }
 .content-container .bio {

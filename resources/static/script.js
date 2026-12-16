@@ -678,32 +678,25 @@ function enableContact() {
   const bio = card.querySelector(".bio");
   const signature = name.querySelector("button");
   const email = card.querySelector("#email");
-  const address = email.href.slice("mailto:".length);
   const feedback = card.querySelector("#feedback");
   let timeout;
 
-  function show(message) {
-    clearTimeout(timeout);
-    feedback.textContent = message;
-  }
-  for (const event of ["mouseenter", "focus"]) {
-    email.addEventListener(event, () => show(address));
-  }
-  for (const event of ["mouseleave", "blur"]) {
-    email.addEventListener(event, () => {
-      if (feedback.textContent === address) show("");
-    });
-  }
   email.addEventListener("click", async event => {
-    if (!navigator.clipboard || event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    try {
-      await navigator.clipboard.writeText(address);
-      show("Email copied ✓");
-      timeout = setTimeout(() => show(""), 1800);
-    } catch {
-      location.href = email.href;
+    // Deter basic HTML harvesters. The address is still recoverable by a browser.
+    if (!event.isTrusted) return;
+    const address = atob("Y29udGFjdEBhaWRlbmt0LmNvbQ==");
+    if (navigator.clipboard && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+      try {
+        await navigator.clipboard.writeText(address);
+        clearTimeout(timeout);
+        feedback.textContent = "Email copied ✓";
+        timeout = setTimeout(() => { feedback.textContent = ""; }, 1800);
+        return;
+      } catch {
+        // A denied clipboard permission falls back to the mail app.
+      }
     }
+    location.href = "mailto:" + address;
   });
 
   let flipping = false;

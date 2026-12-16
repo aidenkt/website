@@ -33,6 +33,6 @@ My work has covered full-stack web development, iOS and React Native apps, machi
 - [GitHub](https://github.com/aidenkt)
 - [LinkedIn](https://www.linkedin.com/in/aidenkt/)
 - [Résumé](/resume.pdf)
-- [Email](mailto:hi@aidenkt.com)
+- [Email](https://aidenkt.com/#email)
 
 Last updated: July 31, 2026.
