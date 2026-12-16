@@ -546,12 +546,18 @@ function enableCardTilt() {
   // a link the browser can drag cancels the press as soon as it moves a few px, so these links aren't draggable
   card.querySelectorAll(".icon-container a").forEach((a) => { a.draggable = false; });
 
+  function setTilt(pitch, yaw) {
+    card.style.setProperty("--pitch", pitch);
+    card.style.setProperty("--yaw", yaw);
+  }
+  motionPreference.addEventListener("change", () => setTilt(0, 0));
+
   function renderTilt() {
     const clamp = (value) => Math.max(-maxTilt, Math.min(maxTilt, value));
     const rotateX = clamp((-(current.y - start.y) / dragDistance) * maxTilt);
     const rotateY = clamp(((current.x - start.x) / dragDistance) * maxTilt);
 
-    card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    setTilt(rotateX, rotateY);
     animationFrame = null;
   }
 
@@ -567,7 +573,7 @@ function enableCardTilt() {
 
     activePointer = null;
     card.classList.remove("is-dragging");
-    card.style.transform = "";
+    setTilt(0, 0);
   }
 
   card.addEventListener("pointerdown", (event) => {
@@ -594,9 +600,7 @@ function enableCardTilt() {
 
   card.addEventListener("pointerleave", () => {
     if (activePointer !== null) return;
-    card.style.transform = "";
-    card.style.removeProperty("--light-x");
-    card.style.removeProperty("--light-y");
+    setTilt(0, 0);
   });
 
   card.addEventListener("pointermove", (event) => {
@@ -604,9 +608,7 @@ function enableCardTilt() {
       const rect = card.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
-      card.style.setProperty("--light-x", x * 100 + "%");
-      card.style.setProperty("--light-y", y * 100 + "%");
-      card.style.transform = `rotateX(${(0.5 - y) * 9}deg) rotateY(${(x - 0.5) * 12}deg)`;
+      setTilt((0.5 - y) * 9, (x - 0.5) * 12);
     }
     trackLinkMovement(event);
     if (event.pointerId !== activePointer) {

@@ -113,7 +113,14 @@ html.edge-extend .overlay-container {
   box-shadow: none;
 }
 
+/* The face and its reflection share the same interpolated orientation. */
+@property --pitch { syntax:"<number>"; inherits:true; initial-value:0; }
+@property --yaw { syntax:"<number>"; inherits:true; initial-value:0; }
+
 .content-container {
+  --pitch:0;
+  --yaw:0;
+  transform:rotateX(calc(var(--pitch) * 1deg)) rotateY(calc(var(--yaw) * 1deg));
   display: flex;
   position: relative;
   isolation: isolate;
@@ -148,7 +155,9 @@ html.edge-extend .overlay-container {
   user-select: none;
   -webkit-user-select: none;
   will-change: transform;
-  transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-property:--pitch, --yaw;
+  transition-duration:420ms;
+  transition-timing-function:cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .content-container.is-dragging {
@@ -160,13 +169,11 @@ html.edge-extend .overlay-container {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(
-    125deg,
-    rgba(253, 255, 255, 0.18) 0%,
-    rgba(253, 255, 255, 0.05) 28%,
-    transparent 52%,
-    rgba(253, 255, 255, 0.02) 100%
-  );
+  /* A fixed, wide strip of overhead light reflected across the tilted pane. */
+  background:linear-gradient(118deg, transparent 16%, #ffffff08 34%, #ffffff17 47%, #ffffff0b 54%, transparent 73%);
+  background-size:200% 200%;
+  background-position:calc(76% + var(--yaw) * 5%) calc(65% - var(--pitch) * 6%);
+  opacity:clamp(.24, calc(.55 + var(--pitch) * .04 - var(--yaw) * .04), 1);
   pointer-events: none;
   z-index: 0;
 }
@@ -176,8 +183,9 @@ html.edge-extend .overlay-container {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 1px 1px 2px #ffffff66, inset -1px -1px 2px #ffffff30;
-  background: radial-gradient(ellipse at var(--light-x, 30%) var(--light-y, 0%), #ffffff38, transparent 64%);
+  box-shadow:
+    inset calc(0.6px - var(--yaw) * .16px) calc(0.8px + var(--pitch) * .16px) 1.8px #ffffff68,
+    inset -1px -1px 2px #ffffff24;
   pointer-events: none;
   z-index: 0;
 }
