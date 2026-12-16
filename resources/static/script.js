@@ -531,11 +531,15 @@ if (location.search === "?start") {
   window.addEventListener("pageshow", syncClock);
 }
 
-function enableCardTilt() {
-  const card = document.querySelector(".content-container");
+function enableCardTilt(card, flip) {
+  let flick = null;
 
-  if (!card) {
-    return;
+  // Measure the last part of the gesture so a flick can follow a held tilt.
+  function trackFlick(event) {
+    if (flick?.id !== event.pointerId) return;
+    const samples = flick.samples;
+    while (samples.length && event.timeStamp - samples[0].timeStamp > 150) samples.shift();
+    samples.push({ x: event.clientX, y: event.clientY, timeStamp: event.timeStamp });
   }
 
   const maxTilt = 9;
@@ -582,6 +586,10 @@ function enableCardTilt() {
   card.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button > 1) return;
 
+    if (event.button === 0 && !event.ctrlKey) {
+      flick = { id: event.pointerId, samples: [] };
+      trackFlick(event);
+    }
     const link = event.target.closest("a, button");
     linkPress = null;
     if (link) {
@@ -592,7 +600,7 @@ function enableCardTilt() {
     }
 
     // Ctrl-click on a Mac opens the context menu, which swallows the release, so it never starts a tilt
-    if (motionPreference.matches || event.button !== 0 || event.ctrlKey) return;
+    if (event.button !== 0 || event.ctrlKey) return;
 
     activePointer = event.pointerId;
     start = { x: event.clientX, y: event.clientY };
@@ -614,6 +622,7 @@ function enableCardTilt() {
       setTilt((0.5 - y) * 9, (x - 0.5) * 12);
     }
     trackLinkMovement(event);
+    trackFlick(event);
     if (event.pointerId !== activePointer) {
       return;
     }
@@ -626,7 +635,7 @@ function enableCardTilt() {
 
     current = { x: event.clientX, y: event.clientY };
 
-    if (animationFrame === null) {
+    if (!motionPreference.matches && animationFrame === null) {
       animationFrame = requestAnimationFrame(renderTilt);
     }
   });
@@ -647,14 +656,27 @@ function enableCardTilt() {
       setTimeout(() => { if (linkPress === press) linkPress = null; }, 0);
     }
     finishDrag(event);
+    if (flick?.id !== event.pointerId) return;
+    trackFlick(event);
+    const first = flick.samples[0];
+    flick = null;
+    const dx = event.clientX - first.x;
+    const dy = event.clientY - first.y;
+    const distance = Math.abs(dx);
+    if (distance >= 24 && distance > Math.abs(dy) * 1.4 &&
+        distance >= (event.timeStamp - first.timeStamp) * 0.42) {
+      flip(Math.sign(dx));
+    }
   });
 
   card.addEventListener("lostpointercapture", (event) => {
+    if (flick?.id === event.pointerId) flick = null;
     if (event.pointerId === activePointer) finishDrag(event);
   });
-  card.addEventListener("contextmenu", () => { linkPress = null; });
+  card.addEventListener("contextmenu", () => { linkPress = null; flick = null; });
 
   card.addEventListener("pointercancel", (event) => {
+    if (flick?.id === event.pointerId) flick = null;
     if (linkPress?.id === event.pointerId) linkPress = null;
     finishDrag(event);
   });
@@ -672,8 +694,6 @@ function enableCardTilt() {
   card.addEventListener("click", guardLinkActivation, true);
   card.addEventListener("auxclick", guardLinkActivation, true);
 }
-
-enableCardTilt();
 
 function enableContact() {
   const card = document.querySelector(".content-container");
@@ -705,11 +725,10 @@ function enableContact() {
   });
 
   let flipping = false;
-  async function flip() {
+  async function flip(direction = bio.hidden ? 1 : -1) {
     if (flipping) return;
     flipping = true;
     const duration = motionPreference.matches ? 0 : 185;
-    const direction = bio.hidden ? 1 : -1;
     const turn = (from, to, easing) => card.animate(
       [{ rotate: "y " + from + "deg" }, { rotate: "y " + to + "deg" }],
       { duration, easing }
@@ -722,8 +741,9 @@ function enableContact() {
     await turn(-direction * 90, 0, "ease-out");
     flipping = false;
   }
-  signature.addEventListener("click", flip);
-  bio.addEventListener("click", flip);
+  enableCardTilt(card, flip);
+  signature.addEventListener("click", () => flip());
+  bio.addEventListener("click", () => flip());
   card.addEventListener("keydown", event => {
     if (event.key === "Escape" && !bio.hidden) flip();
   });
