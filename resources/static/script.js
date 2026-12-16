@@ -7,9 +7,9 @@ const themeColor = document.querySelector('meta[name="theme-color"]');
 const paletteColors = {
   base: { theme: "#B5121B", root: "#B5121B" },
   blue: { theme: "#08C6BE", root: "#08C6BE" },
-  magenta: { theme: "#DE5BB6", root: "#DE5BB6" },
+  night: { theme: "#25134d", root: "#25134d" },
 };
-let themeColorTimer = null;
+
 
 function setBrowserColors({ theme, root }) {
   if (themeColor) {
@@ -17,13 +17,6 @@ function setBrowserColors({ theme, root }) {
   }
 
   document.documentElement.style.setProperty("--root-background-color", root);
-}
-
-function scheduleBrowserColors(colors) {
-  window.clearTimeout(themeColorTimer);
-  themeColorTimer = window.setTimeout(() => {
-    setBrowserColors(colors);
-  }, 3500);
 }
 
 // iOS 26+ Safari only composites real page pixels behind its translucent top
@@ -496,68 +489,44 @@ const Polyline = (function () {
   return Polyline;
 })();
 
-Background();
+const pacific = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+});
+const clock = document.querySelector("footer time");
+let clockTimer;
 
-function updateColors() {
-  const blueOverlay = document.querySelector(".blue-overlay");
-  const greenOverlay = document.querySelector(".green-overlay");
+function syncClock() {
+  clearTimeout(clockTimer);
+  if (document.hidden) return;
+  const now = new Date();
+  clock.dateTime = now.toISOString();
+  clock.textContent = pacific.format(now);
 
-  if (blueOverlay.style.opacity == 0 && greenOverlay.style.opacity == 0) {
-    blueOverlay.style.transition = "opacity 10s";
-    blueOverlay.style.opacity = 1;
-    scheduleBrowserColors(paletteColors.blue);
-  } else if (blueOverlay.style.opacity == 1) {
-    greenOverlay.style.transition = "opacity 10s";
-    blueOverlay.style.transition = "opacity 10s";
-    blueOverlay.style.opacity = 0;
-    greenOverlay.style.opacity = 1;
-    scheduleBrowserColors(paletteColors.magenta);
-  } else if (greenOverlay.style.opacity == 1) {
-    greenOverlay.style.transition = "opacity 10s";
-    greenOverlay.style.opacity = 0;
-    scheduleBrowserColors(paletteColors.base);
+  // Anchor the solar calculation to noon in Berkeley, even after UTC midnight.
+  const parts = Object.fromEntries(pacific.formatToParts(now).map(p => [p.type, p.value]));
+  const hour = Number(parts.hour) % 12 + (parts.dayPeriod === "PM" ? 12 : 0);
+  const noon = new Date(now.getTime() + ((12 - hour) * 60 - Number(parts.minute)) * 60000);
+  const { sunrise, sunset } = SunCalc.getTimes(noon, 37.87, -122.27);
+  const palette = hour >= 22 || now < sunrise ? "night"
+    : now.getTime() >= sunset.getTime() + 3600000 ? "blue" : "base";
+  if (document.body.dataset.palette !== palette) {
+    document.body.dataset.palette = palette;
+    setBrowserColors(paletteColors[palette]);
   }
+  const nextMinute = 60000 - now.getTime() % 60000;
+  const boundaries = [sunrise - now, sunset - now + 3600000].filter(ms => ms > 0);
+  clockTimer = setTimeout(syncClock, Math.min(nextMinute, ...boundaries) + 20);
 }
 
-let runColors = true;
-let colorIntervalId = null;
-
-if (window.location.search == "?start") {
-  runColors = false;
+if (location.search === "?start") {
+  document.querySelector(".overlay-container").hidden = true;
   setBrowserColors({ theme: "#252452", root: "#14452F" });
-  const card = document.querySelector(".content-container, .not-found");
-  if (card) card.style.display = "none";
-  document.querySelector(".privacy-link").style.display = "none";
-  const account = document.querySelector("[data-kt-account]");
-  if (account) {
-    account.style.display = "none";
-  }
+} else {
+  syncClock();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("palette-ready")));
+  document.addEventListener("visibilitychange", syncClock);
+  window.addEventListener("pageshow", syncClock);
 }
-
-function syncColorCycle() {
-  if (!runColors) {
-    return;
-  }
-
-  if (motionPreference.matches || document.hidden) {
-    if (colorIntervalId !== null) {
-      window.clearInterval(colorIntervalId);
-      colorIntervalId = null;
-    }
-
-    window.clearTimeout(themeColorTimer);
-    themeColorTimer = null;
-    return;
-  }
-
-  if (colorIntervalId === null) {
-    colorIntervalId = window.setInterval(updateColors, 20000);
-  }
-}
-
-document.addEventListener("visibilitychange", syncColorCycle);
-motionPreference.addEventListener("change", syncColorCycle);
-syncColorCycle();
 
 function enableCardTilt() {
   const card = document.querySelector(".content-container");
@@ -604,7 +573,7 @@ function enableCardTilt() {
   card.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button > 1) return;
 
-    const link = event.target.closest(".icon-container a");
+    const link = event.target.closest("a, button");
     linkPress = null;
     if (link) {
       // a finger rolls a little more than a mouse does, so touch gets more room before the press stops counting
@@ -623,7 +592,22 @@ function enableCardTilt() {
     card.setPointerCapture(event.pointerId);
   });
 
+  card.addEventListener("pointerleave", () => {
+    if (activePointer !== null) return;
+    card.style.transform = "";
+    card.style.removeProperty("--light-x");
+    card.style.removeProperty("--light-y");
+  });
+
   card.addEventListener("pointermove", (event) => {
+    if (!motionPreference.matches && event.pointerType === "mouse" && !event.buttons) {
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      card.style.setProperty("--light-x", x * 100 + "%");
+      card.style.setProperty("--light-y", y * 100 + "%");
+      card.style.transform = `rotateX(${(0.5 - y) * 9}deg) rotateY(${(x - 0.5) * 12}deg)`;
+    }
     trackLinkMovement(event);
     if (event.pointerId !== activePointer) {
       return;
@@ -685,3 +669,71 @@ function enableCardTilt() {
 }
 
 enableCardTilt();
+
+function enableContact() {
+  const card = document.querySelector(".content-container");
+  if (!card) return;
+  const name = card.querySelector("h1");
+  const icons = card.querySelector(".icon-container");
+  const bio = card.querySelector(".bio");
+  const signature = name.querySelector("button");
+  const email = card.querySelector("#email");
+  const address = email.href.slice("mailto:".length);
+  const feedback = card.querySelector("#feedback");
+  let timeout;
+
+  function show(message) {
+    clearTimeout(timeout);
+    feedback.textContent = message;
+  }
+  for (const event of ["mouseenter", "focus"]) {
+    email.addEventListener(event, () => show(address));
+  }
+  for (const event of ["mouseleave", "blur"]) {
+    email.addEventListener(event, () => {
+      if (feedback.textContent === address) show("");
+    });
+  }
+  email.addEventListener("click", async event => {
+    if (!navigator.clipboard || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    try {
+      await navigator.clipboard.writeText(address);
+      show("Email copied ✓");
+      timeout = setTimeout(() => show(""), 1800);
+    } catch {
+      location.href = email.href;
+    }
+  });
+
+  let flipping = false;
+  async function flip() {
+    if (flipping) return;
+    flipping = true;
+    const duration = motionPreference.matches ? 0 : 185;
+    const direction = bio.hidden ? 1 : -1;
+    const turn = (from, to, easing) => card.animate(
+      [{ rotate: "y " + from + "deg" }, { rotate: "y " + to + "deg" }],
+      { duration, easing }
+    ).finished;
+    await turn(0, direction * 90, "ease-in");
+    name.inert = icons.inert = bio.hidden;
+    card.classList.toggle("show-bio", bio.hidden);
+    bio.hidden = !bio.hidden;
+    (bio.hidden ? signature : bio).focus({ preventScroll: true });
+    await turn(-direction * 90, 0, "ease-out");
+    flipping = false;
+  }
+  signature.addEventListener("click", flip);
+  bio.addEventListener("click", flip);
+  card.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !bio.hidden) flip();
+  });
+}
+
+enableContact();
+try {
+  Background();
+} catch (error) {
+  console.warn("Using the static gradient", error);
+}

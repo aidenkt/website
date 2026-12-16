@@ -8,7 +8,7 @@ posthog.init('phc_p3USec3cwzJM4QVZsydPSjB4p6ekjWmS4boJNC45xAJy', {
   person_profiles: 'always'
 });
 
-document.querySelector('a[aria-label="Email"]').addEventListener('click', function() {
+document.querySelector('#email').addEventListener('click', function() {
   posthog.capture('email clicked');
 });
 document.querySelector('a[aria-label="LinkedIn"]').addEventListener('click', function() {
