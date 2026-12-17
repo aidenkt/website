@@ -14,7 +14,21 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta name="theme-color" content="#B5121B" />
+  <meta name="theme-color" content="#ffad63" />
+  <style>
+    html:not(.webgl-ready) { min-height:100%; background:var(--first-paint,linear-gradient(195deg,#ffad63,#ffe282,#ff9381,#fa65b4)); }
+    html.preparing body:not([data-palette]) { background:transparent; }
+  </style>
+  <script>
+    // Restore the tab's palette before the browser parses the animation code.
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("aidenkt:first-paint"));
+      if (saved?.search === location.search && /^#[0-9a-f]{6}(,#[0-9a-f]{6})+$/i.test(saved.colors)) {
+        document.documentElement.style.setProperty("--first-paint", "linear-gradient(195deg," + saved.colors + ")");
+        document.querySelector('meta[name="theme-color"]').content = saved.colors.slice(0,7);
+      }
+    } catch { /* Storage may be disabled. */ }
+  </script>
   <meta name="robots" content="index, follow">
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
   <meta name="language" content="English">
@@ -92,7 +106,7 @@
     setTimeout(() => document.documentElement.classList.remove("preparing"), 1800);
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="./style.css?v=13">
+  <link rel="stylesheet" href="./style.css?v=14">
   <script src="https://accounts.aidenkt.com/kit/kit.js" defer></script>
 </head>
 <body>
@@ -153,7 +167,7 @@
   <script src="/vendor/suncalc-1.9.0.min.js"></script>
   <script src="/vendor/three-r110.min.js"></script>
   <script src="/vendor/chroma-2.0.3.min.js"></script>
-  <script src="./script.js?v=9"></script>
+  <script src="./script.js?v=10"></script>
   <script src="./analytics.js?v=2"></script>
 
 </body>

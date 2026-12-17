@@ -5,11 +5,24 @@ function isiOS() {
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const paletteColors = {
-  base: { theme: "#B5121B", root: "#B5121B" },
+  base: { theme: "#ffad63", root: "#fa65b4" },
   blue: { theme: "#08C6BE", root: "#08C6BE" },
   night: { theme: "#25134d", root: "#25134d" },
 };
 
+
+const loadingColors = {
+  base: "#ffad63,#ffe282,#ff9381,#fa65b4",
+  blue: "#08c6be,#57dd84,#348ae9",
+  night: "#25134d,#6835a1,#291952",
+};
+let lastPaint;
+function rememberPalette(colors) {
+  const paint = JSON.stringify({search:location.search, colors});
+  if (paint === lastPaint) return;
+  lastPaint = paint;
+  try { sessionStorage.setItem("aidenkt:first-paint", paint); } catch { /* Optional. */ }
+}
 
 function setBrowserColors({ theme, root }) {
   if (themeColor) {
@@ -512,6 +525,7 @@ function syncClock() {
   if (document.body.dataset.palette !== palette) {
     document.body.dataset.palette = palette;
     setBrowserColors(paletteColors[palette]);
+    rememberPalette(loadingColors[palette]);
   }
   const nextMinute = 60000 - now.getTime() % 60000;
   const boundaries = [sunrise - now, sunset - now + 3600000].filter(ms => ms > 0);

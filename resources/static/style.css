@@ -104,7 +104,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 html.preparing .overlay-container { visibility: hidden; }
 
 :root {
-  --root-background-color: #B5121B;
+  --root-background-color: #ffad63;
   --edge-runway-top: 0px;
   --edge-runway-bottom: 0px;
 }
