@@ -17,7 +17,7 @@ The footer clock uses Pacific time. The warm waves start at Berkeley sunrise, gr
 | Page | Hand-written HTML/CSS/JS — no framework, no build step |
 | Icons | Inline SVG |
 | Server | Express (local dev + analytics middleware) |
-| Analytics | PostHog, only when the visitor shares usage information (`analytics.js`: the KT Account's Share Usage Info when signed in; Global Privacy Control and Do Not Track otherwise; recordings mask typed text) |
+| Analytics | PostHog, only when the visitor shares usage information (`analytics.js`: the KT Account's Share Usage Info when signed in; Global Privacy Control and Do Not Track otherwise; session recordings only for a signed-in KT Account with analytics allowed, typed text masked) |
 | Hosting | Vercel static |
 
 ### Security headers
