@@ -12,8 +12,11 @@ const paletteColors = {
 };
 
 
+// Once the waves are drawn, the browser bar takes its color from the top of the canvas itself
+// (see sampleThemeColor); until then it uses the palette's first color.
+let themeFromCanvas = false;
 function setBrowserColors({ theme, root }) {
-  if (themeColor) {
+  if (themeColor && !themeFromCanvas) {
     themeColor.content = theme;
   }
 
@@ -648,6 +651,7 @@ function Background() {
       ? Math.max(window.innerHeight, document.body.scrollHeight)
       : window.innerHeight;
     renderer.setSize(width, height);
+    window.markThemeDirty?.();
     if (typeof screenSize !== "undefined") screenSize.value.set(width, height).multiplyScalar(renderer.getPixelRatio());
 
     const aspect = width / Math.max(height, 1);
@@ -664,8 +668,38 @@ function Background() {
     }
   }
 
+  // The browser bar (theme-color) matches the waves' top edge: average one row of the frame just
+  // drawn, read back before it is shown. A palette change or resize reads on the next frame;
+  // otherwise every second, or four times a second while a transition pours in.
+  let themeDirty = true, themeReadAt = -Infinity, themeRow = null, themeHex = "";
+  function sampleThemeColor() {
+    const now = performance.now();
+    const pouring = currentBlend && currentBlend.from !== currentBlend.to;
+    if (!themeDirty && now - themeReadAt < (pouring ? 250 : 1000)) return;
+    themeDirty = false;
+    themeReadAt = now;
+    const gl = renderer.getContext();
+    const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+    if (!w || !h || !themeColor) return;
+    // Two CSS pixels below the visible top (on iOS the canvas runs on above the screen).
+    const pr = renderer.getPixelRatio();
+    const fromTop = Math.round(((edgeRunway ? edgeRunway.top : 0) + 2) * pr);
+    const y = Math.max(0, h - 1 - fromTop);
+    if (!themeRow || themeRow.length !== w * 4) themeRow = new Uint8Array(w * 4);
+    gl.readPixels(0, y, w, 1, gl.RGBA, gl.UNSIGNED_BYTE, themeRow);
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < w; i += Math.max(1, w >> 5)) {
+      r += themeRow[i * 4]; g += themeRow[i * 4 + 1]; b += themeRow[i * 4 + 2]; n++;
+    }
+    const hex = "#" + [r, g, b].map(v => Math.round(v / n).toString(16).padStart(2, "0")).join("");
+    themeFromCanvas = true;
+    if (hex !== themeHex) themeColor.content = themeHex = hex;
+  }
+  window.markThemeDirty = () => { themeDirty = true; };
+
   function renderScene() {
     renderer.render(scene, camera);
+    sampleThemeColor();
     // The class never comes off, so add it once instead of every frame.
     if (!webglReady) {
       webglReady = true;
@@ -840,6 +874,7 @@ function applyBlend(blend) {
   cardEl.style.background = from === to || !a2 || !b2 ? "" :
     "linear-gradient(140deg," + a2.map((c,i) => chroma.mix(c,b2[i],mix,"rgb").css()).join(",") + ")";
   updateWaves?.(blend);
+  window.markThemeDirty?.();
 }
 
 const prankCard = document.querySelector(".content-container");
