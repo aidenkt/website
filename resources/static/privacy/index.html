@@ -39,36 +39,20 @@
 
       <section>
         <h2>Information collected when you visit</h2>
-        <p>When you use the services, the companies that host them receive your IP address, browser details, and the page you requested, as any web host does. They keep request logs, which are used to find and fix errors.</p>
-        <p>Some of the services use <a href="https://posthog.com/privacy" rel="noopener noreferrer">PostHog</a> to measure how they are used. On the public sites, such as aidenkt.com and aiden.social, PostHog may receive:</p>
-        <ul>
-          <li>the pages you view and the page that referred you;</li>
-          <li>your IP address and the approximate location derived from it;</li>
-          <li>browser, device, and operating system details;</li>
-          <li>an anonymous visitor identifier and session identifier, kept in a cookie or browser storage;</li>
-          <li>clicks and other interactions, such as following a link; and</li>
-          <li>errors that occur on the page.</li>
-        </ul>
-        <p>If session replay is enabled in PostHog, it also records how the page is used. Analytics from the public sites are sent through a domain operated for KT and are not associated with your KT Account.</p>
-        <p>KT Accounts measures usage differently. Its server reports to PostHog which account pages were opened and when account events occur, such as signing in, creating or deleting an account, changing passkeys, authorizing an app, and making a payment. Each event carries your KT Account ID, or an anonymous identifier if you are signed out. It never carries your email address, name, IP address, sign-in tokens, or card details, and no location is derived for it. KT Accounts does not load an analytics script and does not set analytics cookies or use browser storage for analytics.</p>
-        <p>Short links and payment links keep their own counts. When you open a short link, KT records the time, your approximate location (country, region, and city), the type of device, operating system, and browser you use, and the site that referred you. Your IP address is not recorded. When you open a payment link, only a count of how many times it has been opened is increased.</p>
+        <p>When you use the services, KT and the companies that host them receive technical information, such as your IP address, browser and device details, and the pages you request. This information is logged to operate the services, prevent abuse, and fix errors.</p>
+        <p>Some of the services use an analytics provider to understand how they are used. Usage information may include the pages you view, how you arrived, your approximate location, your interactions with a page, errors, and an anonymous identifier stored in your browser. On the public sites, usage information is not associated with your KT Account. In KT Accounts, usage information is recorded against your account identifier, without analytics cookies, and does not include your name, email address, IP address, or payment details.</p>
+        <p>Links you open, such as short links and payment links, record that they were opened and may record the time, your approximate location, your type of device and browser, and the referring site.</p>
       </section>
 
       <section>
         <h2>Account information</h2>
-        <p>If you have a KT Account, <a href="https://accounts.aidenkt.com" rel="noopener noreferrer">KT Accounts</a> stores the following information:</p>
+        <p>If you have a KT Account, <a href="https://accounts.aidenkt.com" rel="noopener noreferrer">KT Accounts</a> stores:</p>
         <ul>
-          <li>the name, email address, and profile picture address that Google or GitHub provided when the account was created;</li>
-          <li>your sign-in methods and, for Google and GitHub, the identifier that service assigns to your account, the permissions you granted, and the email address or username of that account;</li>
-          <li>your passkeys, including the public key, the name you give each passkey, and technical details such as the type of authenticator;</li>
-          <li>your sign-in sessions, with the IP address and browser details of each;</li>
-          <li>your profile, such as your display name, handle, picture, and banner, and your account preferences;</li>
-          <li>the permissions and badges on your account, and any invitations you create;</li>
-          <li>the apps you have connected, the information you allowed each to access, and the profile an app sets for you within it;</li>
-          <li>any agents you set up and apps you register, with their keys stored only in hashed form, and agents’ requests for access, with the IP address, browser details, country, and network name of each request; and</li>
-          <li>a log of account events, such as sign-ins and changes to the account, with the IP address and browser details of each request.</li>
+          <li>account information, such as your name, email address, sign-in methods, security keys, and the roles and permissions on your account;</li>
+          <li>profile information, such as your display name, handle, picture, and banner, and your preferences;</li>
+          <li>connections, such as the apps you have connected and what you allowed them to access, and any agents, apps, or invitations you create; and</li>
+          <li>security records, such as your sign-in sessions and a log of account events, with technical details such as the IP address and browser details of each request.</li>
         </ul>
-        <p>KT Accounts does not use passwords.</p>
       </section>
 
       <section>
@@ -88,25 +72,20 @@
       <section>
         <h2>Content you create</h2>
         <p>Some of the services allow you to create or save content, such as a profile picture, a short link, or work saved in a tool. That content is stored in order to provide the service and is retained until it is deleted.</p>
-        <p>Some features rely on another company. For example, when you search for a banner photo, a KT server sends your search terms to <a href="https://unsplash.com/privacy" rel="noopener noreferrer">Unsplash</a>, and an Unsplash photo is loaded from Unsplash by the browser of anyone who views it.</p>
+        <p>Some features rely on another company. For example, searching a photo library for a banner sends your search terms to that library, and its photos are loaded from it by anyone who views them.</p>
       </section>
 
       <section>
         <h2>Payments</h2>
-        <p>Card payments are processed by <a href="https://stripe.com/privacy" rel="noopener noreferrer">Stripe</a>. Card details are entered into fields provided by Stripe. They do not reach the services and are not stored by them. Saved cards are displayed by requesting them from Stripe each time.</p>
-        <p>KT Accounts stores your Stripe customer ID, your billing preferences, and a record of each payment or subscription, which includes the item, the amount, the status, the app it was for, and Stripe’s identifiers for the payment and the card.</p>
-        <p>Stripe receives your KT Account ID and a description of what you are paying for. If your account has a verified email address, Stripe also receives it in order to email receipts. You may turn this off in your billing settings, which removes the address from Stripe. If you pay without signing in, the email address you enter for your receipt is sent to Stripe and is not stored by KT.</p>
-        <p>The app you pay receives the status of the payment and, if you were signed in, your account ID. Where a service directs you to another way to pay, such as a payment app, that payment is governed by that company’s privacy policy.</p>
+        <p>Payments are processed by a payment processor. Payment card details are entered directly with the payment processor and are never stored by the services.</p>
+        <p>KT keeps billing information, such as your payment history, subscriptions, billing preferences, and the identifiers the payment processor uses for you and your payment methods.</p>
+        <p>The payment processor receives the information needed to process a payment, such as your account identifier, what you are paying for, and an email address for receipts. You may turn off emailed receipts in your billing settings.</p>
+        <p>An app you pay is told the result of the payment and which account paid. Where a service directs you to another way to pay, such as a payment app, that payment is governed by that company’s privacy policy.</p>
       </section>
 
       <section>
         <h2>Cookies and browser storage</h2>
-        <ul>
-          <li>Sign-in cookies keep you signed in, complete a sign-in, an account setup, or a payment, and record that you have previously signed in to a service.</li>
-          <li>Analytics on the public sites keep a visitor identifier and session identifier in a cookie or browser storage.</li>
-          <li>Browser storage also holds preferences, such as a theme or the payment method you last selected.</li>
-        </ul>
-        <p>The services do not use advertising cookies.</p>
+        <p>The services use cookies and browser storage to keep you signed in, to complete sign-ins and payments, to remember your preferences, and, on some of the services, to measure usage. The services do not use advertising cookies.</p>
       </section>
 
       <section>
@@ -127,42 +106,37 @@
         <h2>Who information is shared with</h2>
         <p>KT never sells or rents personal information and never shares it for advertising. Personal information is shared only with:</p>
         <ul>
-          <li>the companies that host the services and store their data, currently <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer">Cloudflare</a> and <a href="https://vercel.com/legal/privacy-policy" rel="noopener noreferrer">Vercel</a>;</li>
-          <li>PostHog, for the analytics described above;</li>
-          <li>Stripe, for payments and receipts;</li>
-          <li>Google and GitHub, when you choose to sign in with them;</li>
-          <li>companies whose content a page loads, such as Google Fonts and Unsplash, which receive your IP address when your browser loads that content; and</li>
+          <li>service providers that host and secure the services, provide analytics, process payments, or deliver content such as fonts and images;</li>
+          <li>sign-in providers, when you choose to sign in with them; and</li>
           <li>apps that you connect or pay, as described above.</li>
         </ul>
-        <p>Information may also be disclosed when the law requires it, or when it is necessary to protect the services, the people who use them, or others. These companies may process information in the United States and other countries.</p>
+        <p>Information may also be disclosed when the law requires it, or when it is necessary to protect the services, the people who use them, or others. Service providers may process information in the United States and other countries.</p>
       </section>
 
       <section>
         <h2>How long information is retained</h2>
+        <p>KT keeps personal information for as long as your account exists or as needed to provide the services. It is deleted when you delete it or delete your account, except as described here.</p>
         <ul>
-          <li>A KT Accounts sign-in lasts 7 days, and expired sessions are deleted daily. Sign-ins to the other services end sooner.</li>
-          <li>IP addresses used to limit abuse, whether or not you have an account, are deleted within approximately three days.</li>
-          <li>The IP address and browser details in the log of account events are deleted after 90 days. The events themselves are retained.</li>
+          <li>Session information is deleted after the session expires.</li>
+          <li>IP addresses and browser details recorded with account events or to prevent abuse are deleted after 90 days or sooner. The record of the events themselves is retained.</li>
           <li>Payment records are retained.</li>
-          <li>Counts and click records for a link are kept until the link is deleted.</li>
-          <li>Analytics remain in PostHog until KT deletes them or PostHog’s retention limits remove them.</li>
-          <li>All other information in your account, and the content you create, is kept until you delete it or delete the account.</li>
+          <li>Records for a link are kept until the link is deleted.</li>
+          <li>Usage information remains with the analytics provider until KT deletes it or the provider’s retention limits remove it.</li>
         </ul>
-        <p>Deleted data may remain in the hosting providers’ backups for a short time, and Stripe keeps its own records of payments.</p>
+        <p>Deleted data may remain in backups for a short time, and the payment processor keeps its own records of payments.</p>
       </section>
 
       <section>
         <h2>Security</h2>
-        <p>The services are provided over HTTPS. Sign-in uses passkeys, Google, or GitHub, and the services do not use passwords. The keys and access tokens issued to agents and apps are stored only in hashed form, and the cookies that keep you signed in cannot be read by scripts on the page. Card details remain with Stripe.</p>
+        <p>The services are provided over HTTPS. Sign-in uses passkeys or third-party accounts, and the services do not use passwords. The keys and access tokens issued to agents and apps are stored only in hashed form, and the cookies that keep you signed in cannot be read by scripts on the page. Card details remain with the payment processor.</p>
         <p>No system is completely secure. If a breach affects your personal information, KT will notify you as the law requires.</p>
       </section>
 
       <section>
         <h2>Your choices</h2>
-        <p>In your account settings, you may view and change your profile, sign-in methods, passkeys, sessions, connected apps, and payment methods, and you may read the log of events for your account.</p>
-        <p>The Privacy section of your account settings is where you may download a copy of your data, change the usage sharing setting, and delete your account.</p>
-        <p>You may download a copy of your account data there immediately, after confirming your identity.</p>
-        <p>Deleting your account deletes the account and the information stored with it, including your pictures and your Stripe customer record with its saved cards. Three things are retained: the log of account events without its IP addresses and browser details, records of payments without your account ID, and your handle, which remains reserved for 30 days.</p>
+        <p>In your account settings, you may view and change your profile, sign-in methods, sessions, connected apps, and payment methods, and read the log of events for your account.</p>
+        <p>In the Privacy section of your account settings, you may download a copy of your account data after confirming your identity, change the usage sharing setting, and delete your account.</p>
+        <p>Deleting your account deletes the account and the information stored with it, including your pictures and your saved payment methods. Three things are retained: the log of account events without its IP addresses and browser details, records of payments without your account ID, and your handle, which remains reserved for 30 days.</p>
         <p>The usage sharing setting applies across all the services whenever you are signed in. If your browser sends a Global Privacy Control signal, it is treated as a request to opt out of analytics, unless you have turned usage sharing on in your account settings. A choice you make in your account takes precedence. If you have not made a choice, usage sharing is on, except when your browser sends that signal.</p>
         <p>You may also limit analytics on the public sites by blocking cookies or site data, by using a content blocker, or by clearing stored site data. The services continue to work without them.</p>
         <p>To request deletion of information that you cannot remove yourself, please <button type="button" data-mail="c3VwcG9ydEBhaWRlbmt0LmNvbQ==">email support</button>. Analytics from visits are collected without your name, so it may not be possible to connect an anonymous record to you.</p>
