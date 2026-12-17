@@ -1186,6 +1186,20 @@ function enableContact() {
     location.href = "mailto:" + address;
   });
 
+  // After a click or tap the flipped face gets focus with no ring (Safari draws one for focus set
+  // by script); after a key press the ring stays so keyboard users can see where they are.
+  let lastInputWasKey = false;
+  document.addEventListener("keydown", () => (lastInputWasKey = true), true);
+  document.addEventListener("pointerdown", () => (lastInputWasKey = false), true);
+  const unquiet = ev => ev.currentTarget.removeAttribute("data-quiet");
+  function focusBack(el) {
+    if (lastInputWasKey) { el.removeAttribute("data-quiet"); el.focus({ preventScroll: true }); return; }
+    el.setAttribute("data-quiet", "");
+    el.addEventListener("blur", unquiet, { once: true });
+    el.addEventListener("keydown", unquiet, { once: true });
+    el.focus({ preventScroll: true, focusVisible: false });
+  }
+
   let flipping = false;
   async function flip(direction = bio.hidden ? 1 : -1) {
     if (flipping) return;
@@ -1202,7 +1216,7 @@ function enableContact() {
     name.inert = icons.inert = bio.hidden;
     card.classList.toggle("show-bio", bio.hidden);
     bio.hidden = !bio.hidden;
-    (bio.hidden ? signature : bio).focus({ preventScroll: true });
+    focusBack(bio.hidden ? signature : bio);
     if (motion) {
       await card.animate([edge(-direction), flat], {
         duration: 175, easing: "cubic-bezier(.2,.42,.42,1.08)"

@@ -435,6 +435,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
   cursor: inherit;
 }
 .content-container button:focus-visible { outline: 2px solid white; border-radius: 10px; }
+.content-container button[data-quiet]:focus-visible { outline: none; }
 .content-container .bio {
   position: absolute;
   inset: 8px;
