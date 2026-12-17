@@ -17,18 +17,10 @@
   <meta name="theme-color" content="#ffad63" />
   <style>
     html:not(.webgl-ready) { min-height:100%; background:var(--first-paint,linear-gradient(195deg,#ffad63,#ffe282,#ff9381,#fa65b4)); }
-    html.preparing body:not([data-palette]) { background:transparent; }
+    html.preparing:not(.webgl-ready) body { background:transparent !important; }
   </style>
-  <script>
-    // Restore the tab's palette before the browser parses the animation code.
-    try {
-      const saved = JSON.parse(sessionStorage.getItem("aidenkt:first-paint"));
-      if (saved?.search === location.search && /^#[0-9a-f]{6}(,#[0-9a-f]{6})+$/i.test(saved.colors)) {
-        document.documentElement.style.setProperty("--first-paint", "linear-gradient(195deg," + saved.colors + ")");
-        document.querySelector('meta[name="theme-color"]').content = saved.colors.slice(0,7);
-      }
-    } catch { /* Storage may be disabled. */ }
-  </script>
+  <script src="/vendor/suncalc-1.9.0.min.js"></script>
+  <script src="./palettes.js?v=20"></script>
   <meta name="robots" content="index, follow">
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
   <meta name="language" content="English">
@@ -100,17 +92,14 @@
       ]
     }
   </script>
-  <script>
-    document.documentElement.classList.add("preparing");
-    // Keep the page usable even if the animation scripts never arrive.
-    setTimeout(() => document.documentElement.classList.remove("preparing"), 1800);
-  </script>
+  <script src="./preparing.js?v=20"></script>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="./style.css?v=14">
+  <link rel="stylesheet" href="./style.css?v=20">
   <script src="https://accounts.aidenkt.com/kit/kit.js" defer></script>
 </head>
 <body>
   <div class="overlay-container">
+    <span id="prank" hidden>April Fools!</span>
     <main class="content-container">
       <h1 id="name-handwritten"><button type="button" aria-label="aidenkt — about me" title="About me"><svg class="signature" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 -39 746.4 378">
           <!-- Centerlines reveal the original Caveat lettering in pen order. -->
@@ -129,7 +118,11 @@
               <path pathLength="1" style="--start:1500ms;--time:70ms" d="M691 136 L766 133"/>
             </g>
           </mask>
-          <text y="250" fill="#fdffff" mask="url(#pen)" style="font:300px Caveat">aidenkt</text>
+          <text class="name" y="250" fill="#fdffff" mask="url(#pen)" style="font:300px Caveat">aidenkt</text>
+          <mask id="pen-year" maskUnits="userSpaceOnUse" x="-100" y="-60" width="1000" height="420">
+            <g fill="none" stroke="white" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"></g>
+          </mask>
+          <text class="year" x="373" y="250" text-anchor="middle" fill="#fdffff" style="font:300px Caveat"></text>
         </svg></button></h1>
       <div class="icon-container">
         <button type="button" aria-label="Copy email address" id="email">
@@ -151,7 +144,14 @@
       </button>
     </main>
     <footer>
-      <time title="Pacific time"></time>
+      <div class="local-time">
+        <button id="clock-button" aria-describedby="zone-tip" aria-expanded="false">
+          <time></time><span id="holiday"></span>
+        </button>
+        <div id="zone-tip" role="tooltip" hidden>
+          <span><span class="zone">Pacific Standard Time</span><span class="coast">West Coast Best Coast</span><span class="note"></span></span>
+        </div>
+      </div>
       <nav aria-label="More">
         <a href="https://aidens.cv">Resume</a>
         <a href="https://aiden.social">Socials</a>
@@ -162,13 +162,38 @@
   </div>
   <canvas id="canvas" aria-hidden="true"></canvas>
   <div class="blue-overlay" aria-hidden="true"></div>
-  <div class="night-overlay" aria-hidden="true"></div>
 
-  <script src="/vendor/suncalc-1.9.0.min.js"></script>
+  
+  
   <script src="/vendor/three-r110.min.js"></script>
   <script src="/vendor/chroma-2.0.3.min.js"></script>
-  <script src="./script.js?v=10"></script>
+  <script src="./script.js?v=20"></script>
   <script src="./analytics.js?v=2"></script>
+  
 
 </body>
 </html>
+
+<!--Copyright (c) 2014, Vladimir Agafonkin
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are
+permitted provided that the following conditions are met:
+
+   1. Redistributions of source code must retain the above copyright notice, this list of
+      conditions and the following disclaimer.
+
+   2. Redistributions in binary form must reproduce the above copyright notice, this list
+      of conditions and the following disclaimer in the documentation and/or other materials
+      provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY
+EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR
+TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
