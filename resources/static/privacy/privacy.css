@@ -62,7 +62,7 @@ main {
 }
 
 .hero nav a { color: inherit; }
-.hero nav .word { margin-right: 10px; padding-top: 4px; }
+.hero nav .word { margin-right: auto; padding-top: 4px; }
 
 /* Privacy and Terms: the current page wears a soft pill, like the brand book's nav. */
 .hero nav .tab {
