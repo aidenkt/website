@@ -19,7 +19,7 @@
       "continue": true
     },
     {
-      "src": "/(|privacy/?|brand/?|.*\\.(html|css|js))",
+      "src": "/(|privacy/?|terms/?|brand/?|.*\\.(html|css|js))",
       "headers": {
         "cache-control": "no-store"
       },
@@ -28,6 +28,10 @@
     {
       "src": "/privacy/?",
       "dest": "/resources/static/privacy/index.html"
+    },
+    {
+      "src": "/terms/?",
+      "dest": "/resources/static/terms/index.html"
     },
     {
       "src": "/brand/?",
