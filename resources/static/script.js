@@ -102,6 +102,7 @@ function Background() {
   let width, height;
   let animationFrameId = null;
   let animationElapsed = 0;
+  let webglReady = false;
   let lastAnimationTime = null;
   const pointerTarget = new THREE.Vector2();
   const pointerPosition = new THREE.Vector2();
@@ -124,6 +125,8 @@ function Background() {
   const referenceAspect = 1.6;
   const uFit = { value: new THREE.Vector2(1, 1) };
   const polylines = [];
+  // The wave meshes in creation order (top wave first); the same objects as scene.children.
+  const ribbons = [];
 
   init();
 
@@ -156,15 +159,16 @@ function Background() {
           const light = Math.min(1, Math.max(0, (color.luminance() - .15) / .45));
           return [color.darken(.15 + .55 * light), color.darken(-.48)].map(c => new THREE.Color(c.saturate(saturationBoost).hex()));
         });
-        flowPairs = scene.children.map(() => [new THREE.Color(), new THREE.Color()]);
+        flowPairs = ribbons.map(() => [new THREE.Color(), new THREE.Color()]);
       }
       const shift = animationElapsed / 1000 / flowSeconds;
-      flowPairs.forEach((pair, i) => {
+      for (let i = 0; i < flowPairs.length; i++) {
+        const pair = flowPairs[i];
         const at = ((i / conf.nx - shift) % 1 + 1) % 1 * flowSteps;
         const k = Math.floor(at), next = (k + 1) % flowSteps, f = at - k;
         pair[0].copy(flowTable[k][0]).lerp(flowTable[next][0], f);
         pair[1].copy(flowTable[k][1]).lerp(flowTable[next][1], f);
-      });
+      }
       return flowPairs;
     }
     function colors(key) {
@@ -173,7 +177,7 @@ function Background() {
         const stops = waveStops[key];
         const scale = stops ? key === "cal" ? chroma.scale(stops).domain(calDomain) : chroma.scale(stops).mode(key === "earth" || key === "sizdah" ? "lch" : "lab") : conf.cscale;
         const shade = key === "valentine" ? -0.58 : key === "morning" ? 0.66 : stops ? -0.48 : conf.darken;
-        cache.set(key, scene.children.map((_, i) => {
+        cache.set(key, ribbons.map((_, i) => {
           const color = scale(i / (conf.nx - 1));
           if (key === "night") {
             // Below the pink the bands darken fast, so shade each one harder or its crest reads as shadow.
@@ -222,17 +226,20 @@ function Background() {
     // vertex shader, sampled along the wave a moment apart.
     function driftOf(mesh) {
       const u = mesh.material.uniforms, r1 = u.uRnd1.value, r2 = u.uRnd2.value, r3 = u.uRnd3.value, r4 = u.uRnd4.value, r5 = u.uRnd5.value;
-      const width = (y, time) => {
-        const a = [Math.cos(time * r1.x + r3.x), Math.cos(time * r1.y + r3.y), Math.cos(time * r1.z + r3.z)];
-        const b = [Math.cos(time * r2.x + r4.x), Math.cos(time * r2.y + r4.y), Math.cos(time * r2.z + r4.z)];
-        return r5.x * (Math.cos((y + a[0]) * 20 * a[1]) + 1) + r5.y * (Math.sin((y + b[0]) * 20 * b[1]) + 1)
-          + r5.z * (Math.cos((y + a[2]) * 20 * b[2]) + 1);
-      };
       const time = uTime.value * uTimeCoef.value, later = time + 0.02, h = 0.002;
+      // The width's time terms don't depend on y, so work them out once. Keep the arithmetic in the same order
+      // ((y + a) * 20 * b, not (y + a) * (20 * b)) so the result matches bit for bit.
+      const a0 = Math.cos(time * r1.x + r3.x), a1 = Math.cos(time * r1.y + r3.y), a2 = Math.cos(time * r1.z + r3.z);
+      const b0 = Math.cos(time * r2.x + r4.x), b1 = Math.cos(time * r2.y + r4.y), b2 = Math.cos(time * r2.z + r4.z);
+      const la0 = Math.cos(later * r1.x + r3.x), la1 = Math.cos(later * r1.y + r3.y), la2 = Math.cos(later * r1.z + r3.z);
+      const lb0 = Math.cos(later * r2.x + r4.x), lb1 = Math.cos(later * r2.y + r4.y), lb2 = Math.cos(later * r2.z + r4.z);
+      const width = (y, a0, a1, a2, b0, b1, b2) => r5.x * (Math.cos((y + a0) * 20 * a1) + 1) + r5.y * (Math.sin((y + b0) * 20 * b1) + 1)
+        + r5.z * (Math.cos((y + a2) * 20 * b2) + 1);
       let flow = 0, slope = 0;
       for (let k = 0; k <= 80; k++) {
         const y = -1 + k / 40;
-        const fy = (width(y + h, time) - width(y - h, time)) / (2 * h), ft = width(y, later) - width(y, time);
+        const fy = (width(y + h, a0, a1, a2, b0, b1, b2) - width(y - h, a0, a1, a2, b0, b1, b2)) / (2 * h),
+          ft = width(y, la0, la1, la2, lb0, lb1, lb2) - width(y, a0, a1, a2, b0, b1, b2);
         flow -= ft * fy;
         slope += fy * fy;
       }
@@ -256,39 +263,49 @@ function Background() {
       eveningFrom.value = sweep ? isEvening(from) : isEvening(from) * (1 - mix) + isEvening(to) * mix;
       eveningTo.value = sweep ? isEvening(to) : eveningFrom.value;
       const a = colors(from), b = colors(to);
-      const last = scene.children.length - 1;
-      scene.children.forEach((mesh, i) => {
+      const last = ribbons.length - 1;
+      for (let i = 0; i < ribbons.length; i++) {
+        const mesh = ribbons[i];
         const { uColor1, uColor2, uColor3, uColor4, uLocal, uLow, uHigh, uDir, uGleam } = mesh.material.uniforms;
-        uLow.value = 0;
-        uHigh.value = 1;
-        uGleam.value = 0;
-        // A wave picks its direction just before its colour starts to move, then keeps it.
-        if (uLocal.value <= 0 || uLocal.value >= 1) uDir.value = driftOf(mesh);
-        if (pulses) {
-          const wash = washesAt(i, i / last, since);
-          uLocal.value = wash.local;
-          uGleam.value = wash.gleam;
-          uLow.value = wash.low;
-          uHigh.value = wash.high;
-          uColor1.value.copy(a[i][0]);
-          uColor2.value.copy(a[i][1]);
-          uColor3.value.copy(b[i][0]);
-          uColor4.value.copy(b[i][1]);
-        } else if (sweep) {
-          // Top wave first, bottom wave last; within a wave the new colour slides in along it.
-          uLocal.value = Math.min(1, Math.max(0, (mix * (1 + sweep) - i / last) / sweep));
+        if (pulses || sweep) {
+          let local, low = 0, high = 1, gleam = 0;
+          if (pulses) {
+            const wash = washesAt(i, i / last, since);
+            local = wash.local;
+            gleam = wash.gleam;
+            low = wash.low;
+            high = wash.high;
+          } else {
+            // Top wave first, bottom wave last; within a wave the new colour slides in along it.
+            local = Math.min(1, Math.max(0, (mix * (1 + sweep) - i / last) / sweep));
+          }
+          // A wave picks its direction just as its colour starts to move, then keeps it. uDir only shows while
+          // 0 < uLocal < 1, so it is worked out only when a wave enters that range.
+          if ((uLocal.value <= 0 || uLocal.value >= 1) && local > 0 && local < 1) uDir.value = driftOf(mesh);
+          uLocal.value = local;
+          uGleam.value = gleam;
+          uLow.value = low;
+          uHigh.value = high;
           uColor1.value.copy(a[i][0]);
           uColor2.value.copy(a[i][1]);
           uColor3.value.copy(b[i][0]);
           uColor4.value.copy(b[i][1]);
         } else {
           uLocal.value = 0;
-          uColor1.value.copy(a[i][0]).lerp(b[i][0], mix);
-          uColor2.value.copy(a[i][1]).lerp(b[i][1], mix);
+          uLow.value = 0;
+          uHigh.value = 1;
+          uGleam.value = 0;
+          if (mix === 0 || from === to) {
+            uColor1.value.copy(a[i][0]);
+            uColor2.value.copy(a[i][1]);
+          } else {
+            uColor1.value.copy(a[i][0]).lerp(b[i][0], mix);
+            uColor2.value.copy(a[i][1]).lerp(b[i][1], mix);
+          }
           uColor3.value.copy(uColor1.value);
           uColor4.value.copy(uColor2.value);
         }
-      });
+      }
       if (motionPreference.matches) renderScene();
     };
     if (currentBlend) updateWaves(currentBlend);
@@ -314,7 +331,6 @@ function Background() {
       uniform vec3 uRnd3;
       uniform vec3 uRnd4;
       uniform vec3 uRnd5;
-      attribute vec3 next, prev; 
       attribute float side;
       varying vec2 vUv;
 
@@ -327,21 +343,12 @@ function Background() {
 
         vec2 pos = dp(position.xy);
 
-        // Well... I know I should update geometry instead...
-        // Computing normal here is not needed
-        // vec2 sprev = dp(prev.xy);
-        // vec2 snext = dp(next.xy);
-        // vec2 tangent = normalize(snext - sprev);
-        // vec2 normal = vec2(-tangent.y, tangent.x);
-        // float dist = length(snext - sprev);
-        // normal *= smoothstep(0.0, 0.02, dist);
-
         vec2 normal = dp(vec2(1, 0));
         normal *= uSize;
 
         float time = uTime * uTimeCoef;
-        vec3 rnd1 = vec3(cos(time * uRnd1.x + uRnd3.x), cos(time * uRnd1.y + uRnd3.y), cos(time * uRnd1.z + uRnd3.z));
-        vec3 rnd2 = vec3(cos(time * uRnd2.x + uRnd4.x), cos(time * uRnd2.y + uRnd4.y), cos(time * uRnd2.z + uRnd4.z));
+        vec3 rnd1 = cos(time * uRnd1 + uRnd3);
+        vec3 rnd2 = cos(time * uRnd2 + uRnd4);
         normal *= 1.0
           + uRnd5.x * (cos((position.y + rnd1.x) * 20.0 * rnd1.y) + 1.0)
           + uRnd5.y * (sin((position.y + rnd2.x) * 20.0 * rnd2.y) + 1.0)
@@ -413,14 +420,17 @@ function Background() {
               * facet * flash * (0.12 + 0.58 * gleam) * (0.32 + 0.68 * vUv.x) * discoOn;
           }
         }
-        // On New Year's a glow rides the edge of the gold as it washes in.
-        float front = exp(-pow((along - edge) / (soft * 0.7), 2.0)) * clamp(6.0 * uLocal * (1.0 - uLocal), 0.0, 1.0);
-        // The gold arrives as a glittering flash that lingers a moment (uGleam) after the wave has turned.
-        float beam = uFrontOn * (front + 0.9 * uGleam);
-        if (beam > 0.0) {
-          vec2 cell = floor(gl_FragCoord.xy / 2.0) + floor(uTime * 18.0) * vec2(7.0, 13.0);
-          float sparkle = step(0.78, fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453));
-          color += vec3(1.0, 0.88, 0.58) * beam * (0.35 + 0.9 * sparkle) * (0.15 + 0.85 * pow(vUv.x, 2.0)) * 0.7;
+        // On New Year's a glow rides the edge of the gold as it washes in. uFrontOn is 0 or 1, and at 0 the
+        // beam below is never above 0, so other days skip it.
+        if (uFrontOn > 0.0) {
+          float front = exp(-pow((along - edge) / (soft * 0.7), 2.0)) * clamp(6.0 * uLocal * (1.0 - uLocal), 0.0, 1.0);
+          // The gold arrives as a glittering flash that lingers a moment (uGleam) after the wave has turned.
+          float beam = uFrontOn * (front + 0.9 * uGleam);
+          if (beam > 0.0) {
+            vec2 cell = floor(gl_FragCoord.xy / 2.0) + floor(uTime * 18.0) * vec2(7.0, 13.0);
+            float sparkle = step(0.78, fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453));
+            color += vec3(1.0, 0.88, 0.58) * beam * (0.35 + 0.9 * sparkle) * (0.15 + 0.85 * pow(vUv.x, 2.0)) * 0.7;
+          }
         }
         // pow(vUv.x, 10) is under 0.0001 below 0.4, so the low part of each wave can skip the streak.
         if (uStreak > 0.0 && vUv.x > 0.4) {
@@ -430,9 +440,11 @@ function Background() {
           float spacing = 1.1 + 1.4 * fract(sin(uBand * 78.233) * 12543.73);
           float run = (1.0 - vUv.y) * spacing - uTime * speed + fract(uBand * 0.618);
           float lane = fract(run);
-          float shows = step(0.55, fract(sin((floor(run) + uBand * 17.0) * 91.17) * 47453.21));
-          float comet = smoothstep(0.6, 0.985, lane) * (1.0 - smoothstep(0.985, 1.0, lane));
-          color = mix(color, vec3(1.0), comet * shows * pow(vUv.x, 10.0) * uStreak * 0.95);
+          // The head and tail sit in the last 40% of the lane, and skipped passes add nothing.
+          if (lane > 0.6 && fract(sin((floor(run) + uBand * 17.0) * 91.17) * 47453.21) >= 0.55) {
+            float comet = smoothstep(0.6, 0.985, lane) * (1.0 - smoothstep(0.985, 1.0, lane));
+            color = mix(color, vec3(1.0), comet * pow(vUv.x, 10.0) * uStreak * 0.95);
+          }
         }
         float evening = mix(uEveningFrom, uEveningTo, w);
         if (evening > 0.0) {
@@ -548,7 +560,11 @@ function Background() {
       const mesh = new THREE.Mesh(polyline.geometry, material);
       // Draw the front waves first; the depth test then skips everything they cover.
       mesh.renderOrder = conf.nx - i;
+      // The shader places every wave in clip space and nothing moves the meshes, so skip culling and matrix updates.
+      mesh.frustumCulled = false;
+      mesh.matrixAutoUpdate = false;
       scene.add(mesh);
+      ribbons.push(mesh);
     }
   }
 
@@ -650,7 +666,11 @@ function Background() {
 
   function renderScene() {
     renderer.render(scene, camera);
-    document.documentElement.classList.add("webgl-ready");
+    // The class never comes off, so add it once instead of every frame.
+    if (!webglReady) {
+      webglReady = true;
+      document.documentElement.classList.add("webgl-ready");
+    }
   }
 
   function updatePointer(event) {
@@ -674,8 +694,6 @@ function Background() {
 
 // adapted from https://github.com/oframe/ogl/blob/master/src/extras/Polyline.js
 const Polyline = (function () {
-  const tmp = new THREE.Vector3();
-
   class Polyline {
     constructor(params) {
       const { points } = params;
@@ -688,8 +706,6 @@ const Polyline = (function () {
     init() {
       this.geometry = new THREE.BufferGeometry();
       this.position = new Float32Array(this.count * 3 * 2);
-      this.prev = new Float32Array(this.count * 3 * 2);
-      this.next = new Float32Array(this.count * 3 * 2);
       const side = new Float32Array(this.count * 1 * 2);
       const uv = new Float32Array(this.count * 2 * 2);
       const index = new Uint16Array((this.count - 1) * 3 * 2);
@@ -709,52 +725,19 @@ const Polyline = (function () {
         "position",
         new THREE.BufferAttribute(this.position, 3),
       );
-      this.geometry.setAttribute(
-        "prev",
-        new THREE.BufferAttribute(this.prev, 3),
-      );
-      this.geometry.setAttribute(
-        "next",
-        new THREE.BufferAttribute(this.next, 3),
-      );
       this.geometry.setAttribute("side", new THREE.BufferAttribute(side, 1));
       this.geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
       this.geometry.setIndex(new THREE.BufferAttribute(index, 1));
     }
 
     updateGeometry() {
-      this.points.forEach((p, i) => {
-        p.toArray(this.position, i * 3 * 2);
-        p.toArray(this.position, i * 3 * 2 + 3);
-
-        if (!i) {
-          tmp
-            .copy(p)
-            .sub(this.points[i + 1])
-            .add(p);
-          tmp.toArray(this.prev, i * 3 * 2);
-          tmp.toArray(this.prev, i * 3 * 2 + 3);
-        } else {
-          p.toArray(this.next, (i - 1) * 3 * 2);
-          p.toArray(this.next, (i - 1) * 3 * 2 + 3);
-        }
-
-        if (i === this.points.length - 1) {
-          tmp
-            .copy(p)
-            .sub(this.points[i - 1])
-            .add(p);
-          tmp.toArray(this.next, i * 3 * 2);
-          tmp.toArray(this.next, i * 3 * 2 + 3);
-        } else {
-          p.toArray(this.prev, (i + 1) * 3 * 2);
-          p.toArray(this.prev, (i + 1) * 3 * 2 + 3);
-        }
-      });
-
+      // Only positions are used; the shader never reads neighbouring points.
+      for (let i = 0; i < this.points.length; i++) {
+        const p = this.points[i];
+        p.toArray(this.position, i * 6);
+        p.toArray(this.position, i * 6 + 3);
+      }
       this.geometry.attributes.position.needsUpdate = true;
-      this.geometry.attributes.prev.needsUpdate = true;
-      this.geometry.attributes.next.needsUpdate = true;
     }
   }
   return Polyline;
@@ -802,9 +785,37 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") showZone(false);
 });
 let clockTimer;
+const zoneNameFormat = new Intl.DateTimeFormat("en-US", { timeZone:"America/Los_Angeles", timeZoneName:"long" });
 
 // aidenkt.com always follows the Pacific clock (the preview's palette picker is not shipped).
 const picker = { value:"" };
+const blueOverlayEl = document.querySelector(".blue-overlay");
+const cardEl = document.querySelector(".content-container");
+const fallbackStops = key => waveStops[key] || ["#B5121B","#FF7D25","#d0b64f","#F76D53","#E46BF4","#FC2F99"];
+const fallbackScales = new Map();
+const fallbackScale = key => {
+  if (!fallbackScales.has(key)) fallbackScales.set(key, chroma.scale(fallbackStops(key)));
+  return fallbackScales.get(key);
+};
+const glassTints = {
+  morning:["#12367359","#2817566b"], night:["#ffffff32","#24164622"],
+  base:["#8c19596b","#700f5575"], blue:["#20183555","#1c123e68"],
+};
+// Special days keep their glass tint in the stylesheet; read the two colours from there once.
+function glassTint(key) {
+  if (glassTints[key]) return glassTints[key];
+  for (const sheet of document.styleSheets) {
+    // Font sheets from other sites can't be read; skip them.
+    let rules;
+    try { rules = sheet.cssRules; } catch { continue; }
+    for (const rule of rules) {
+      if (rule.selectorText !== `body[data-palette="${key}"] .content-container`) continue;
+      const found = rule.style.background.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi);
+      if (found && found.length === 2) return glassTints[key] = found;
+    }
+  }
+  return glassTints.blue;
+}
 function applyBlend(blend) {
   const {from, to, mix} = blend;
   if (currentBlend && currentBlend.from === from && currentBlend.to === to && currentBlend.mix === mix) return;
@@ -812,41 +823,21 @@ function applyBlend(blend) {
   const weight = key => (from === key ? 1 - mix : 0) + (to === key ? mix : 0);
   const palette = mix < .5 ? from : to;
   if (!document.documentElement.classList.contains("webgl-ready")) paintGradient(blend);
-  document.body.dataset.palette = palette;
-  document.querySelector(".blue-overlay").style.opacity = weight("blue");
+  if (document.body.dataset.palette !== palette) document.body.dataset.palette = palette;
+  blueOverlayEl.style.opacity = weight("blue");
 
-  const stops = key => waveStops[key] || ["#B5121B","#FF7D25","#d0b64f","#F76D53","#E46BF4","#FC2F99"];
+  const stops = fallbackStops;
   const edges = key => paletteColors[key] || {theme:stops(key)[0], root:stops(key).at(-1)};
   const interpolate = (a,b) => chroma.mix(a,b,mix,"rgb").hex();
   setBrowserColors({
     theme:interpolate(edges(from).theme, edges(to).theme),
     root:interpolate(edges(from).root, edges(to).root),
   });
-  const a = chroma.scale(stops(from)), b = chroma.scale(stops(to));
+  const a = fallbackScale(from), b = fallbackScale(to);
   const fallback = Array.from({length:8}, (_, i) => interpolate(a(i/7), b(i/7)));
   document.body.style.background = "linear-gradient(205deg," + fallback.join(",") + ")";
-  const card = document.querySelector(".content-container");
-  const glass = {
-    morning:["#12367359","#2817566b"], night:["#ffffff32","#24164622"],
-    base:["#8c19596b","#700f5575"], blue:["#20183555","#1c123e68"],
-  };
-  // Special days keep their glass tint in the stylesheet; read the two colours from there.
-  const tint = key => {
-    if (glass[key]) return glass[key];
-    for (const sheet of document.styleSheets) {
-      // Font sheets from other sites can't be read; skip them.
-      let rules;
-      try { rules = sheet.cssRules; } catch { continue; }
-      for (const rule of rules) {
-      if (rule.selectorText !== `body[data-palette="${key}"] .content-container`) continue;
-      const found = rule.style.background.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi);
-      if (found && found.length === 2) return glass[key] = found;
-      }
-    }
-    return glass.blue;
-  };
-  const a2 = tint(from), b2 = tint(to);
-  card.style.background = from === to || !a2 || !b2 ? "" :
+  const a2 = glassTint(from), b2 = glassTint(to);
+  cardEl.style.background = from === to || !a2 || !b2 ? "" :
     "linear-gradient(140deg," + a2.map((c,i) => chroma.mix(c,b2[i],mix,"rgb").css()).join(",") + ")";
   updateWaves?.(blend);
 }
@@ -934,14 +925,13 @@ function syncClock() {
         `translate(${(side * 5 * wobble * fade).toFixed(2)}px,${(-hop + side * 1.5 * fade).toFixed(2)}px) ` +
         `rotate(${(side * 2 * wobble * fade).toFixed(2)}deg) scale(${(1 + .07 * grow).toFixed(4)})`});
     }
-    document.querySelector(".content-container").animate(frames, {duration:2100, easing:"linear", composite:"add"});
+    cardEl.animate(frames, {duration:2100, easing:"linear", composite:"add"});
   }
   syncClock.shook = strike;
   // 6:32 PM Central (4:32 PM Pacific) on June 22.
   window.birthdayMoment = wall.month === 6 && wall.day === 22 && wall.hour === 16 && wall.minute === 32;
-  document.querySelector("#zone-tip .zone").textContent = new Intl.DateTimeFormat("en-US", {
-    timeZone:"America/Los_Angeles", timeZoneName:"long",
-  }).formatToParts(now).find(part => part.type === "timeZoneName").value;
+  document.querySelector("#zone-tip .zone").textContent =
+    zoneNameFormat.formatToParts(now).find(part => part.type === "timeZoneName").value;
   // Names follow the calendar, so a fade that starts before midnight doesn't rename the day early.
   const dayKey = picker.value || specialPalette(now);
   document.querySelector("#zone-tip .note").textContent = notes[dayKey] || "";
