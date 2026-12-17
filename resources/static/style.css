@@ -323,7 +323,8 @@ html.edge-extend .overlay-container {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 12px;
+  --icon-gap: 12px;
+  gap: var(--icon-gap);
 }
 
 .icon-container :is(a, button) {
@@ -336,6 +337,17 @@ html.edge-extend .overlay-container {
   box-sizing: border-box;
   flex-shrink: 0;
 }
+
+/* a tap a little outside an icon still hits that icon instead of flipping the card;
+   between the two icons each one gets its half of the gap */
+.icon-container :is(a, button) { position: relative; }
+.icon-container :is(a, button)::after {
+  content: "";
+  position: absolute;
+  inset: -14px calc(var(--icon-gap) / -2);
+}
+.icon-container #email::after { left: -18px; }
+.icon-container a:last-of-type::after { right: -18px; }
 
 .icon-container svg {
   width: var(--icon-size);
@@ -489,7 +501,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .icon-container {
     --icon-size: 48px;
     --icon-tap: 56px;
-    gap: 25px;
+    --icon-gap: 25px;
     margin-top: 20px;
   }
 }
@@ -525,7 +537,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .icon-container {
     --icon-size: 40px;
     --icon-tap: 48px;
-    gap: 28px;
+    --icon-gap: 28px;
     margin-top: 0;
   }
 }
@@ -551,7 +563,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .icon-container {
     --icon-size: 38px;
     --icon-tap: 44px;
-    gap: 24px;
+    --icon-gap: 24px;
   }
 }
 
@@ -594,7 +606,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .icon-container {
     --icon-size: 36px;
     --icon-tap: 44px;
-    gap: 24px;
+    --icon-gap: 24px;
     margin-top: 0;
   }
 }
@@ -616,7 +628,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
   .icon-container {
     --icon-size: 34px;
     --icon-tap: 40px;
-    gap: 20px;
+    --icon-gap: 20px;
   }
 }
 .show-bio > :is(h1, .icon-container) { visibility: hidden; }

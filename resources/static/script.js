@@ -1011,6 +1011,7 @@ function enableCardTilt(card, flip) {
   let current = start;
   let animationFrame = null;
   let linkPress = null;
+  let tap = null;
 
   // a link the browser can drag cancels the press as soon as it moves a few px, so these links aren't draggable
   card.querySelectorAll(".icon-container a").forEach((a) => { a.draggable = false; });
@@ -1064,6 +1065,9 @@ function enableCardTilt(card, flip) {
     // Ctrl-click on a Mac opens the context menu, which swallows the release, so it never starts a tilt
     if (event.button !== 0 || event.ctrlKey) return;
 
+    // a press on the card itself (not a link or button) flips it, unless it turns into a drag
+    tap = { id: event.pointerId, x: event.clientX, y: event.clientY, slop: event.pointerType === "mouse" ? 6 : 10, moved: false };
+
     activePointer = event.pointerId;
     start = { x: event.clientX, y: event.clientY };
     current = start;
@@ -1103,6 +1107,9 @@ function enableCardTilt(card, flip) {
   });
 
   function trackLinkMovement(event) {
+    if (tap?.id === event.pointerId) {
+      tap.moved ||= Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > tap.slop;
+    }
     if (linkPress?.id === event.pointerId) {
       linkPress.canceled ||= Math.hypot(event.clientX - linkPress.x, event.clientY - linkPress.y) > linkPress.slop;
     }
@@ -1135,10 +1142,18 @@ function enableCardTilt(card, flip) {
     if (flick?.id === event.pointerId) flick = null;
     if (event.pointerId === activePointer) finishDrag(event);
   });
-  card.addEventListener("contextmenu", () => { linkPress = null; flick = null; });
+  card.addEventListener("contextmenu", () => { linkPress = null; flick = null; tap = null; });
+  card.addEventListener("click", (event) => {
+    const press = tap;
+    tap = null;
+    if (event.button !== 0 || event.target.closest("a, button")) return;
+    if (event.detail !== 0 && (!press || press.moved)) return;
+    flip();
+  });
 
   card.addEventListener("pointercancel", (event) => {
     if (flick?.id === event.pointerId) flick = null;
+    if (tap?.id === event.pointerId) tap = null;
     if (linkPress?.id === event.pointerId) linkPress = null;
     finishDrag(event);
   });
