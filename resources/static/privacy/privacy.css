@@ -55,14 +55,24 @@ main {
 
 .hero nav {
   display: flex;
-  gap: 10px;
-  align-items: baseline;
+  gap: 4px;
+  align-items: center;
   font-size: 15px;
   font-weight: 500;
 }
 
-.hero nav a { color: inherit; padding-top: 4px; }
-.hero nav span { opacity: 0.82; }
+.hero nav a { color: inherit; }
+.hero nav .word { margin-right: 10px; padding-top: 4px; }
+
+/* Privacy and Terms: the current page wears a soft pill, like the brand book's nav. */
+.hero nav .tab {
+  padding: 7px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  opacity: 0.82;
+}
+.hero nav .tab:hover { opacity: 1; background: color-mix(in srgb, currentColor 10%, transparent); }
+.hero nav .tab[aria-current="page"] { opacity: 1; background: color-mix(in srgb, currentColor 16%, transparent); }
 
 .hero-text { margin-top: clamp(56px, 11vw, 120px); }
 
