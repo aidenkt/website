@@ -727,7 +727,7 @@ footer { text-shadow:0 1px 4px #160b37ad; }
 html:not(.preparing) body:not([data-palette="valentine"]):not([data-palette="winter"]):not([data-palette="black-friday"])::after {
   content:""; position:absolute; inset:auto 0 0; z-index:0;
   height:calc(96px + env(safe-area-inset-bottom) + var(--edge-runway-bottom));
-  background:linear-gradient(transparent,#15132c66 calc(96px + env(safe-area-inset-bottom))); pointer-events:none;
+  background:linear-gradient(transparent,#15132c66 calc(96px + env(safe-area-inset-bottom)),#15132ca6); pointer-events:none;
 }
 body[data-palette="spring"] .content-container {
   background:linear-gradient(140deg,#41283860,#263b266b);
