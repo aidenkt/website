@@ -22,6 +22,15 @@
 
 * { box-sizing: border-box; }
 
+/* iPhone Safari shows the page root in its status bar while the page sits at the very top, and
+   when pulled past either end: green above, like the header, and paper at the bottom. */
+html {
+  min-height: 100%;
+  background:
+    linear-gradient(var(--paper), var(--paper)) bottom / 100% 160px no-repeat,
+    var(--green);
+}
+
 body {
   margin: 0;
   background: var(--paper);
@@ -43,13 +52,14 @@ body {
   color: #FDFFFF;
   /* White on KT Green is light; a soft shadow keeps it readable. */
   text-shadow: 0 1px 2px rgba(13, 13, 13, 0.22), 0 0 12px rgba(13, 13, 13, 0.1);
-  padding: 18px 0 clamp(40px, 7vw, 72px);
+  padding: calc(18px + env(safe-area-inset-top)) 0 clamp(40px, 7vw, 72px);
 }
 
 .hero nav,
 .hero-text,
 main {
-  width: min(100% - 40px, 720px);
+  --side: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  width: min(100% - 2 * var(--side), 720px);
   margin: 0 auto;
 }
 
@@ -91,7 +101,7 @@ h1 {
   color: inherit;
 }
 
-main { padding: clamp(40px, 7vw, 64px) 0 48px; }
+main { padding: clamp(40px, 7vw, 64px) 0 calc(48px + env(safe-area-inset-bottom)); }
 
 .intro {
   margin: 0 0 48px;
@@ -163,7 +173,7 @@ footer .word:hover { color: var(--green); }
 
 @media (max-width: 600px) {
   body { font-size: 16px; }
-  .hero nav, .hero-text, main { width: min(100% - 32px, 720px); }
+  .hero nav, .hero-text, main { --side: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   .intro { margin-bottom: 40px; font-size: 19px; }
   section { padding: 26px 0; }
 }
