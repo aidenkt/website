@@ -620,7 +620,11 @@ function Background() {
     animationElapsed += Math.min(t - lastAnimationTime, 100) * (window.wavesBackwards ? -1 : 1) * (1 + .5 * streak.value);
     lastAnimationTime = t;
     uTime.value = animationElapsed * 0.001;
-    if (currentBlend && (currentBlend.from === "sunset" || currentBlend.to === "sunset")) updateWaves(currentBlend);
+    // The clock timer only ticks once a second, which shows as hops while new colours slide in. Work out where a
+    // change has got to on every frame instead.
+    if (currentBlend && currentBlend.from !== currentBlend.to) {
+      updateWaves(paletteAt(window.testTime ? new Date(window.testTime) : new Date(), picker.value).blend);
+    } else if (currentBlend?.from === "sunset") updateWaves(currentBlend);
     pointerPosition.lerp(pointerTarget, 0.055);
     renderScene();
     animationFrameId = requestAnimationFrame(animate);
