@@ -520,7 +520,7 @@ function syncClock() {
   const hour = Number(parts.hour) % 12 + (parts.dayPeriod === "PM" ? 12 : 0);
   const noon = new Date(now.getTime() + ((12 - hour) * 60 - Number(parts.minute)) * 60000);
   const { sunrise, sunset } = SunCalc.getTimes(noon, 37.87, -122.27);
-  const palette = hour >= 22 || now < sunrise ? "night"
+  const palette = hour >= 20 || now < sunrise ? "night"
     : now.getTime() >= sunset.getTime() + 3600000 ? "blue" : "base";
   if (document.body.dataset.palette !== palette) {
     document.body.dataset.palette = palette;

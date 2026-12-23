@@ -120,7 +120,7 @@ function specialPalette(date) {
     if (dow === "Fri" && day >= "11/23") return "black-friday";
   }
   if (day === "12/31") return "eve";
-  if (day >= "12/25") return "winter";
+  if (day >= "12/24") return "winter";
   return { "01/01":"gold", "02/14":"valentine", "02/29":"leap", "03/17":"clover", "04/01":"fools", "04/17":"cal", "04/22":"earth", "06/22":"birthday" }[day]
     // The 13th day of Nowruz. April Fools’ wins when they share a day.
     || (persianDay === "01/13" ? "sizdah" : undefined);
@@ -145,7 +145,7 @@ function dailyBlend(now, hour, minute, sunrise, sunset) {
     [10 * 3600000 - elapsed, "base"],
     [sunset - now - 3600000, "sunset"],
     [sunset - now + 3600000, "blue"],
-    [22 * 3600000 - elapsed, "night"],
+    [20 * 3600000 - elapsed, "night"],
   ];
   let from = "night";
   for (const [until, to] of changes) {
