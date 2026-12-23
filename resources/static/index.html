@@ -118,7 +118,8 @@
               <path pathLength="1" style="--start:1500ms;--time:70ms" d="M691 136 L766 133"/>
             </g>
           </mask>
-          <text class="name" y="250" fill="#fdffff" mask="url(#pen)" style="font:300px Caveat">aidenkt</text>
+          <!-- WebKit clips a mask to the masked box, and the t's bar runs past the text's box, so the clear rect widens it. -->
+          <g mask="url(#pen)"><rect y="-39" width="800" height="378" fill="#fff" fill-opacity="0"/><text class="name" y="250" fill="#fdffff" style="font:300px Caveat">aidenkt</text></g>
           <mask id="pen-year" maskUnits="userSpaceOnUse" x="-100" y="-60" width="1000" height="420">
             <g fill="none" stroke="white" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"></g>
           </mask>
