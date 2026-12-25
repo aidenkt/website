@@ -13,7 +13,7 @@ The footer clock uses Pacific time. The warm waves start at Berkeley sunrise, gr
 
 | | |
 |---|---|
-| Rendering | Three.js r110 + custom GLSL, chroma-js (self-hosted in `resources/static/vendor/`, byte-identical to the npm releases) |
+| Rendering | Custom GLSL on a small WebGL renderer (`waves-gl.js`; the 404 page still uses Three.js r110), chroma-js. Libraries are self-hosted in `resources/static/vendor/`, byte-identical to the npm releases |
 | Page | Hand-written HTML/CSS/JS — no framework, no build step |
 | Icons | Inline SVG |
 | Server | Express (local dev + analytics middleware) |
