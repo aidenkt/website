@@ -1248,8 +1248,16 @@ function main(canvas, renderer) {
   if (frame()) render();
 }
 
-if (typeof document !== 'undefined' && document.getElementById('hw3d')) {
-  import(THREE_URL)
-    .then((mod) => { THREE = mod; boot(); })
-    .catch(() => { /* no three.js: the tile keeps its CSS background */ });
-}
+const load = () => import(THREE_URL)
+  .then((mod) => { THREE = mod; boot(); })
+  .catch(() => { /* no three.js: the tile keeps its CSS background */ });
+
+const tile = typeof document !== 'undefined' && document.getElementById('hw3d')?.parentElement;
+if (tile && typeof IntersectionObserver !== 'undefined') {
+  // The tile is far down the page, so three.js waits until it is about to come into view.
+  new IntersectionObserver((entries, observer) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    load();
+  }, { rootMargin: '1500px 0px' }).observe(tile);
+} else if (tile) load();
