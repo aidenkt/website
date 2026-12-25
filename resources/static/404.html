@@ -10,9 +10,21 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#B5121B" />
   <title>Not Found · aidenkt</title>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat&family=Geist:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/legacy-style.css?v=1">
   <style>
+    /* The Caveat subset inside legacy-style.css has no digits; this file does. */
+    @font-face {
+      font-family: Caveat;
+      font-weight: 400;
+      font-display: swap;
+      src: url("/fonts/caveat-signature.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: Geist;
+      font-weight: 400 500;
+      font-display: swap;
+      src: url("/fonts/geist-latin-v5.woff2") format("woff2");
+    }
     /* No card: a big handwritten 404 straight on the waves, a line of text, and a way home. */
     .not-found {
       position: relative;

@@ -99,6 +99,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   font-display: block;
   src: url("fonts/caveat-signature.woff2") format("woff2");
 }
+@font-face {
+  font-family: Geist;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("/fonts/geist-latin-v5.woff2") format("woff2");
+}
 
 /* Opacity on the overlay would isolate the glass from the wave backdrop. */
 html.preparing .overlay-container { visibility: hidden; }

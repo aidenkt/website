@@ -1,4 +1,17 @@
 /* Colors and type from the aidenkt brand book (/brand). */
+@font-face {
+  font-family: Geist;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/geist-latin-v5.woff2") format("woff2");
+}
+@font-face {
+  font-family: "League Spartan";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/league-spartan-bold-latin-v15.woff2") format("woff2");
+}
+
 :root {
   color-scheme: light dark;
   --green: #15DD7D;       /* KT Green */

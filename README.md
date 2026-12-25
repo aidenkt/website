@@ -26,6 +26,8 @@ The footer clock uses Pacific time. The warm waves start at Berkeley sunrise, gr
 (`accounts.aidenkt.com`, the account button) and the PostHog proxy (`wsp.aidenkt.com`); no inline scripts.
 Keep new scripts in files, not inline `<script>` blocks, and add any new outside origin to the policy.
 Third-party libraries live in `resources/static/vendor/` rather than on a CDN.
+Fonts live in `resources/static/fonts/`, except on `/brand`, which still loads its sample fonts from Google.
+Files named `-v<number>.woff2` are cached for a year, so a changed font needs a new file name.
 
 ---
 
