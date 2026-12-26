@@ -22,12 +22,12 @@ Part-time | Remote | June 2026 - Present
 - Shipped a university housing search app in React Native across 11 campuses with 1,500 monthly visitors, backed by a Prisma data layer.
 - Automated roommate assignment with Gale-Shapley stable matching over weighted lifestyle-preference profiles.
 
-### Electrical Engineering Intern - ChipMango
+### Semiconductor Training Fellow - ChipMango
 
-Part-time | Remote | July 2026 - Present
+Remote | July 2026 - August 2026
 
-- Designed and simulated combinational and sequential logic in Verilog, verifying timing behavior in Vivado.
-- Worked through the RTL-to-GDSII flow: floorplanning, static timing analysis, and routing for power and area.
+- Audited ten units of digital-design coursework for students and enterprise learners, correcting errors along the way.
+- Wrote feedback documents covering microelectronics, PCB fundamentals, transistors, and computer architecture.
 
 ### Research Assistant - University of California, San Diego, ACES Lab
 
@@ -91,4 +91,4 @@ San Diego, California | May 2025 - June 2026
 - **Developer tools:** Git, Docker, Linux, PostgreSQL, MySQL, Prisma, Google Cloud Platform, Vercel, Firebase, Supabase, Railway, Xcode
 - **AI and data:** OpenAI, Anthropic, Gemini, Pandas, Scikit-learn, OpenCV, PyTorch
 
-Last updated: October 31, 2026.
+Last updated: December 25, 2026.

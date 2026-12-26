@@ -6,9 +6,9 @@ I’m a software developer, product engineer, and college student at UC Berkeley
 
 I work part-time as a software engineering intern at UniShack, where I’ve worked on a React Native housing search app across 11 campuses and roommate matching based on lifestyle preferences.
 
-I’m also an electrical engineering intern at ChipMango. My work there includes designing and simulating logic in Verilog and learning the RTL-to-GDSII flow through floorplanning, timing analysis, and routing.
-
 I expect to graduate from UC Berkeley in 2028 with a B.S. in Electrical Engineering and Computer Sciences.
+
+In summer 2026 I was a Semiconductor Training Fellow at ChipMango, where I reviewed ten units of digital-design coursework, corrected errors, and wrote feedback on the material.
 
 ## Work I’m proud of
 
@@ -35,4 +35,4 @@ My work has covered full-stack web development, iOS and React Native apps, machi
 - [Résumé](/resume.pdf)
 - [Email](https://aidenkt.com/#email)
 
-Last updated: July 31, 2026.
+Last updated: December 25, 2026.
