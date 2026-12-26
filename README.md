@@ -7,6 +7,8 @@ A single-screen landing page with an animated WebGL gradient, a frosted-glass co
 
 <sub>Small easter egg: append `?start` to the URL for a deep-teal palette with the card hidden. I use it as my New Tab page on browsers.</sub>
 
+Signed in with my KT Account, clicking the clock opens a calendar window (`day.js`); the clock, Escape or a click outside closes it. On `?start` it opens by itself unless it was left closed. The calendar comes from `accounts.aidenkt.com/api/me/day`, which answers only the owner's session; visitors get none of it.
+
 The footer clock uses Pacific time. The warm waves start at Berkeley sunrise, green and blue start an hour after sunset, and purple starts at 10 pm. SunCalc runs locally with fixed city coordinates. No visitor location is requested.
 
 ### Stack

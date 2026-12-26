@@ -739,3 +739,47 @@ body[data-palette="spring"] .content-container {
   background:linear-gradient(140deg,#41283860,#263b266b);
 }
 @media(max-height:500px){#preview{top:calc(8px + env(safe-area-inset-top))}}
+
+/* Aiden's calendar window (day.js), over the clock that opens it. */
+#day {
+  position:absolute; z-index:4; box-sizing:border-box;
+  left:calc(16px + env(safe-area-inset-left, 0px)); bottom:calc(62px + env(safe-area-inset-bottom, 0px));
+  width:min(330px, calc(100vw - 32px)); max-height:calc(100dvh - 140px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  display:flex; flex-direction:column; padding:14px 14px 6px; border-radius:22px; overflow:hidden;
+  color:#fff; font:400 14px/1.35 Geist,system-ui,sans-serif;
+  background:rgb(22 20 45 / 80%); -webkit-backdrop-filter:blur(28px) saturate(150%); backdrop-filter:blur(28px) saturate(150%);
+  box-shadow:inset 0 0 0 1px #ffffff2e, 0 18px 44px #10102840;
+  transform-origin:40px 100%; animation:day-open .2s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes day-open { from { opacity:0; transform:translateY(8px) scale(.97); } }
+.day-open #zone-tip { display:none; }
+#day button { appearance:none; border:0; padding:0; background:none; color:inherit; font:inherit; cursor:inherit; }
+#day button:focus-visible, #day a:focus-visible { outline:2px solid #fff; outline-offset:1px; box-shadow:none; }
+#day header { display:flex; align-items:center; padding:0 0 6px 8px; }
+#day header .month { margin-right:auto; font-weight:500; font-size:16px; }
+#day header button:not(.month) { width:36px; height:32px; font-size:22px; line-height:1; border-radius:10px; }
+#day .grid { display:grid; grid-template-columns:repeat(7,1fr); flex-shrink:0; text-align:center; font-variant-numeric:tabular-nums; }
+#day .grid span { font-size:12px; opacity:.6; padding-bottom:4px; }
+#day .grid button { position:relative; height:38px; padding-bottom:7px; border-radius:11px; }
+#day .grid button.other { opacity:.38; }
+#day .grid button.today { font-weight:500; box-shadow:inset 0 0 0 1.5px #ffffff8c; }
+#day .grid button[aria-pressed="true"] { background:#ffffff30; }
+#day .grid i { position:absolute; inset:auto 0 6px; display:flex; justify-content:center; gap:3px; height:5px; }
+#day .grid b { width:5px; height:5px; border-radius:50%; }
+#day .agenda { overflow-y:auto; overscroll-behavior:contain; margin-top:8px; padding:10px 8px 4px; border-top:1px solid #ffffff24; min-height:64px; }
+#day h3 { margin:0 0 6px; font-size:14px; font-weight:500; }
+#day h3 span { margin-left:7px; font-weight:400; opacity:.65; }
+#day section + section { margin-top:12px; }
+#day p { margin:0; opacity:.65; }
+#day ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+#day li { display:grid; padding-left:11px; border-left:3px solid var(--dot); border-radius:2px; }
+#day li.past { opacity:.5; }
+#day li strong { font-weight:500; overflow-wrap:anywhere; }
+#day li span { font-size:13px; opacity:.75; overflow-wrap:anywhere; }
+#day nav { display:flex; justify-content:space-between; padding:0 8px; }
+#day nav a { min-height:40px; background:none; color:inherit; -webkit-text-fill-color:currentColor; font:inherit; font-size:13px; opacity:.8; cursor:inherit; }
+#day nav a:hover { opacity:1; text-decoration:underline; text-underline-offset:4px; }
+@media (hover:hover) { #day button:hover { background:#ffffff1c; } #day .month:hover { background:none !important; } }
+.day-tab :is(.content-container, footer nav, .account) { display:none; }
+@media (max-height:640px) { #day { max-height:calc(100dvh - 76px); overflow-y:auto; } #day .agenda { overflow:visible; } }
+@media (max-width:768px), (max-height:500px) { .day-open .content-container { visibility:hidden; } }
